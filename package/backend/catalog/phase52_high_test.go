@@ -102,8 +102,7 @@ func TestPhase52WovenWarmthRequiresIncomingDamage(t *testing.T) {
 }
 
 func TestPhase52PartnerBonusesStayOnTheirPartner(t *testing.T) {
-	r := catalog.New()
-	r.Dummy.Defense = 0
+	r := registryWithTargetDefense(0)
 	r.Accessories[combat.Kibos]["probe"] = combat.Accessory{
 		Definition: combat.Definition{ID: "probe", Levels: map[int]combat.Stats{90: {Attack: 100}}},
 		New: func(combat.Attachment) combat.Card {

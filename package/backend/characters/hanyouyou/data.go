@@ -28,7 +28,15 @@ var lightEnergy = [...]float64{.6, 2 * .6299, 3 * .36, 2 * .43, 4 * .7099}
 
 var definition = combat.Definition{
 	ID: "hanyouyou", Name: "寒悠悠", Role: "增幅", Element: "fire", SecondaryElement: "wood",
-	Levels: map[int]combat.Stats{
+	// 101003，普攻取上方回能使用的单目标弹数。两次重击的焰火子动作各有独立削韧率。
+	BreakRatios: map[string]float64{
+		"鸢回影·第1段": .15, "鸢回影·第2段": 2 * .1583, "鸢回影·第3段": 3 * .0888,
+		"鸢回影·第4段": 2 * .1062, "鸢回影·第5段": 4 * .177,
+		"鸢回影·重击一段": 4 * .127, "鸢回影·重击二段": 6 * .0986,
+		"焰火·一段引爆": 5 * .1016, "焰火·二段引爆": 5 * .1183,
+		"花照夜": 7 * .119, "沐星雨": 7 * .2869, "缚风烟": 5 * .2333,
+	},
+	Levels: public.WithBreakPower(375, map[int]combat.Stats{
 		1:   public.Stats(43, 196, 2, 7),
 		10:  public.Stats(75, 338, 11, 19),
 		20:  public.Stats(110, 497, 20, 33),
@@ -40,7 +48,7 @@ var definition = combat.Definition{
 		80:  public.Stats(486, 2218, 111, 186),
 		90:  public.Stats(565, 2582, 129, 226),
 		100: public.Stats(635, 2904, 148, 266),
-	},
+	}),
 	Skills: map[string][]float64{
 		"light":       {3.8, 4.18, 4.56, 4.94, 5.32, 5.7, 6.08, 6.46, 6.84, 7.22, 7.6, 7.98},
 		"heavy":       {0.15, 0.17, 0.18, 0.2, 0.21, 0.23, 0.24, 0.26, 0.27, 0.29, 0.3, 0.32},

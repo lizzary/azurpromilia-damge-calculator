@@ -26,7 +26,7 @@ func TestPhase41EquippedMetsaAbbyLuruka(t *testing.T) {
 			for _, a := range tc.actions {
 				req.Actions = append(req.Actions, combat.Input{Action: a})
 			}
-			r, err := catalog.New().Simulate(req)
+			r, err := registryWithTargetDefense(950).Simulate(req)
 			if err != nil {
 				t.Fatal(err)
 			}

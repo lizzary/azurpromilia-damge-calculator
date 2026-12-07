@@ -35,6 +35,8 @@ type Definition struct {
 	// Each named skill has one value per selectable level, starting at level 1.
 	Skills      map[string][]float64 `json:"skills"`
 	SkillGroups map[string]string    `json:"skillGroups,omitempty"`
+	// BreakRatios gives the stance multiplier per modeled hit, by its timeline name.
+	BreakRatios map[string]float64 `json:"breakRatios,omitempty"`
 	// Additional card data such as cooldowns, durations, or buff coefficients.
 	Parameters map[string]float64 `json:"parameters,omitempty"`
 }
@@ -118,10 +120,13 @@ type Context interface {
 	AddMarks(element string, count int)
 	ConsumeMarks(element string, count int) int
 	Hit(name, element string, ratio float64) // normal attack scaling; inherits action kind
+	// HitGroup combines simultaneous identical hits into one timeline entry.
+	HitGroup(name, element string, ratioPerHit float64, count int)
 	HitWithStat(name, element, stat string, ratio float64)
 	// HitAs classifies an independent attack, such as a summon's normal attack.
 	HitAs(action Action, name, element string, ratio float64)
 	Overload(name, element string, ratio float64)
+	OverloadWithBreak(name, element string, damageRatio, breakRatio float64)
 	After(delayMS int, apply func(Context))
 	Record(kind, name string, value float64)
 	Heal(target int, name string, amount float64) // Team means the same base amount for each member
@@ -147,8 +152,11 @@ type Event struct {
 	Value        float64 `json:"value,omitempty"`
 	// CritChance is the probability used for this ordinary hit's expected damage.
 	CritChance float64 `json:"critChance,omitempty"`
-	Target     *int    `json:"target,omitempty"`
-	DurationMS int     `json:"durationMs,omitempty"`
+	// Actual bar losses, capped at the pre-hit remainder even on an overkill.
+	HPLoss        float64 `json:"hpLoss,omitempty"`
+	ToughnessLoss float64 `json:"toughnessLoss,omitempty"`
+	Target        *int    `json:"target,omitempty"`
+	DurationMS    int     `json:"durationMs,omitempty"`
 }
 
 // EffectiveAction follows the executed move for inputs that produce a derived attack.

@@ -30,7 +30,13 @@ var confirmedLightEnergy = [lightSteps]float64{.17, .7799, 2 * .2599, .36}
 
 var definition = combat.Definition{
 	ID: "metsa", Name: "米砂", Role: "赋予", Element: "wood", SecondaryElement: "wind",
-	Levels: map[int]combat.Stats{
+	// 107002，普攻现有单击原值不足以反推各段接触总数。浮茵按形态 0 的 360% / 20%。
+	BreakRatios: map[string]float64{
+		"轻语·第1段": combat.Missing, "轻语·第2段": combat.Missing,
+		"轻语·第3段": combat.Missing, "轻语·第4段": combat.Missing,
+		"轻语·重击": 7 * .1142, "浮茵": 18 * .0666, "森之祈愿": 5 * .36,
+	},
+	Levels: public.WithBreakPower(375, map[int]combat.Stats{
 		1:   public.Stats(51, 269, 3, 6),
 		10:  public.Stats(88, 462, 12, 17),
 		20:  public.Stats(129, 681, 22, 28),
@@ -42,7 +48,7 @@ var definition = combat.Definition{
 		80:  public.Stats(572, 3036, 124, 161),
 		90:  public.Stats(665, 3533, 144, 195),
 		100: public.Stats(747, 3975, 165, 230),
-	},
+	}),
 	Skills: map[string][]float64{
 		"light":        {3.55, 3.91, 4.26, 4.62, 4.97, 5.33, 5.68, 6.04, 6.39, 6.75, 7.1, 7.46},
 		"thorns":       {0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.21},

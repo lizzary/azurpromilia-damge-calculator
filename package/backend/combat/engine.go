@@ -10,8 +10,9 @@ type Input struct {
 	Slot   *int   `json:"slot,omitempty"` // zero-based destination for switch
 }
 type Request struct {
-	Team    []Build `json:"team"`
-	Actions []Input `json:"actions"`
+	Team    []Build       `json:"team"`
+	Actions []Input       `json:"actions"`
+	Target  TargetOptions `json:"target,omitempty"`
 }
 type Availability struct {
 	Ready       bool `json:"ready"`
@@ -23,6 +24,7 @@ type Member struct {
 	Energy float64 `json:"energy"`
 }
 type Result struct {
+	Target      TargetState             `json:"target"`
 	DurationMS  int                     `json:"durationMs"`
 	TotalDamage float64                 `json:"totalDamage"`
 	DPS         float64                 `json:"dps"`
@@ -38,7 +40,7 @@ type simulation struct {
 	started             bool
 	last                Action
 	step                int
-	target              Target
+	target              TargetState
 	team                []*actor
 	pending             queue
 	buffs               []*BuffState
@@ -54,8 +56,12 @@ func (r Registry) Simulate(req Request) (Result, error) {
 	if len(req.Actions) > 2048 {
 		return Result{}, fmt.Errorf("maximum 2048 actions")
 	}
+	target, err := r.Dummy.resolve(req.Target)
+	if err != nil {
+		return Result{}, err
+	}
 	s := &simulation{
-		target: r.Dummy, marks: make(map[string][]frame),
+		target: target, marks: make(map[string][]frame),
 		result: Result{Events: []Event{}, Buffs: []BuffState{}, Marks: map[string]int{}, Available: map[Action]Availability{}},
 	}
 	seen := map[string]bool{}
@@ -98,6 +104,7 @@ func (r Registry) Simulate(req Request) (Result, error) {
 		_, _, availability := s.plan(s.active, kind)
 		s.result.Available[kind] = availability
 	}
+	s.result.Target = s.target
 	return s.result, nil
 }
 
@@ -115,6 +122,9 @@ func (s *simulation) eachCard(kind Action, fn func(frame, Card)) {
 func (s *simulation) emit(ev Event) {
 	ev.TimeMS = s.now
 	s.result.Events = append(s.result.Events, ev)
+	s.notify(ev)
+}
+func (s *simulation) notify(ev Event) {
 	s.eachCard(ev.Action, func(ctx frame, card Card) {
 		if l, ok := card.(Listener); ok {
 			l.OnEvent(ctx, ev)

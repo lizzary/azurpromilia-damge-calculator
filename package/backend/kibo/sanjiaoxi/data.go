@@ -6,6 +6,7 @@ import (
 )
 
 const skillName = "砸地锤击"
+const brokenAttack = .15
 
 var definition = combat.Definition{
 	ID: "sanjiaoxi", Name: "三角蜥", Element: "earth",
@@ -14,4 +15,5 @@ var definition = combat.Definition{
 		"slamRatio": {16.287, 19.545, 24.432, 29.319, 32.577},
 	},
 	SkillGroups: map[string]string{"slamRatio": "active"},
+	Parameters:  map[string]float64{"brokenAttackPct": brokenAttack},
 }

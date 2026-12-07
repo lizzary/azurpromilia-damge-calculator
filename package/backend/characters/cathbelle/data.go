@@ -10,11 +10,16 @@ const (
 	skillEnergy            = 6 * .4799
 	mightBonus             = .30
 	breakWindowMS          = 12000
+	breakAttackMS          = 15000
 	skillCooldown          = 16000
 	handoffCooldown        = 24000
 	heavyCooldownReduction = 3000
 	mightMS                = 12000
 	overloadRatio          = .40
+	// 已计入本体的普通破韧倍率从强化值中扣除，按每次实际消印替换一击。
+	heavyTwoMarkBreak   = .6256 - .2266
+	heavyThreeMarkBreak = .3896 - .0903
+	ultimateMarkBreak   = 1.2293 - .2175
 )
 
 var lightWeights = [...]float64{30, 50, 107, 66, 128}
@@ -24,7 +29,7 @@ var heavyEnergy = [...]float64{5 * .6399, 5 * .91, (9 + 2) * .36}
 
 var definition = combat.Definition{
 	ID: "cathbelle", Name: "姬瑟贝露", Role: "破坏", Element: "thunder", SecondaryElement: "dark",
-	Levels: map[int]combat.Stats{
+	Levels: public.WithBreakPower(770, map[int]combat.Stats{
 		1:   public.Stats(45, 244, 3, 6),
 		10:  public.Stats(77, 419, 12, 15),
 		20:  public.Stats(113, 617, 22, 25),
@@ -36,6 +41,16 @@ var definition = combat.Definition{
 		80:  public.Stats(502, 2750, 120, 141),
 		90:  public.Stats(583, 3200, 140, 171),
 		100: public.Stats(655, 3600, 160, 202),
+	}),
+	BreakRatios: map[string]float64{
+		"女仆的清扫·第1段": .4583, "女仆的清扫·第2段": 2 * .2291, "女仆的清扫·第3段": 3 * .175,
+		"女仆的清扫·第4段": 3 * .10, "女仆的清扫·第5段": 8 * .0677,
+		"女仆的清扫·重击": 5 * .16, "女仆的清扫·重击第二型": 5 * .2266,
+		// 第三型按九击蓄力和四击满蓄派生匹配一级总倍率 290%。
+		"女仆的清扫·重击第三型": 13 * .0903,
+		"女仆的问候礼":      6 * .1194, "女仆的逐客令": 8 * .2175,
+		// 入场已确定八击，剩余 54% 伤害的破韧系数未确认。
+		"女仆的心得": 8 * .0677,
 	},
 	Skills: map[string][]float64{
 		"light":           {3.81, 4.19, 4.57, 4.95, 5.33, 5.72, 6.1, 6.48, 6.86, 7.24, 7.62, 8},
@@ -72,6 +87,7 @@ var definition = combat.Definition{
 		"parry":           "enter",
 	},
 	Parameters: map[string]float64{
+		"heavyTwoMarkExtraBreak": heavyTwoMarkBreak, "heavyThreeMarkExtraBreak": heavyThreeMarkBreak, "ultimateMarkExtraBreak": ultimateMarkBreak,
 		"lightSteps":               5,
 		"skillCooldownMS":          skillCooldown,
 		"enterCooldownMS":          handoffCooldown,
@@ -79,6 +95,7 @@ var definition = combat.Definition{
 		"mightMS":                  mightMS,
 		"overloadPerMark":          overloadRatio,
 		"breakWindowMS":            breakWindowMS,
+		"breakAttackMS":            breakAttackMS,
 		"breakEfficiency":          mightBonus,
 		"energyPerSecond":          0.417,
 		"benchEnergyPerSecond":     0.2084,

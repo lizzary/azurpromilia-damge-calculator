@@ -105,8 +105,7 @@ func TestPhase51ConsumedMarksAndEntrance(t *testing.T) {
 }
 
 func TestPhase51MoonRitualNormalCrit(t *testing.T) {
-	r := catalog.New()
-	r.Dummy.Defense = 0
+	r := registryWithTargetDefense(0)
 	strike := func(c combat.Context) { c.Hit("测量", "fire", 1) }
 	member := addSpiritProbe(r, "first", "猛攻", "moonritual", spiritProbe{
 		combat.Skill: func(c combat.Context) { c.AddMarks("fire", 1); c.ConsumeMarks("fire", 1) },

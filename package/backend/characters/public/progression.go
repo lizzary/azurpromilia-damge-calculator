@@ -7,6 +7,15 @@ func Stats(attack, hp, defense, strength float64) combat.Stats {
 	return combat.Stats{Attack: attack, HP: hp, Defense: defense, Strength: strength, CritRate: .05, CritDamage: 1.5}
 }
 
+// A character's base break power is constant across all level brackets.
+func WithBreakPower(power float64, levels map[int]combat.Stats) map[int]combat.Stats {
+	for level, stats := range levels {
+		stats.BreakPower = power
+		levels[level] = stats
+	}
+	return levels
+}
+
 // Charges tracks a two-charge skill. The zero value starts full. Spent charges
 // recover one at a time, including while the owner is off field.
 type Charges struct {

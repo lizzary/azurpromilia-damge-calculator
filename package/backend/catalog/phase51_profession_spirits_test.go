@@ -53,7 +53,7 @@ func TestPhase51TrainingQualifiesDamageBeforeApplyingBonuses(t *testing.T) {
 	}
 	result := simulateSpirit(t, "training", moves, combat.Light, combat.Skill, combat.Light, combat.Heavy,
 		combat.Heavy, combat.Heavy, combat.Heavy, combat.Heavy)
-	const base = (100 + 78) * .5 // 90 级中性木桩，测试携带者的暴击率为零。
+	const base = (100 + 78) * 950.0 / (950 + 1092) // 90 级木桩，测试携带者的暴击率为零。
 	checkSpiritEvents(t, result, "damage", "光击", []int{1000, 3000}, []float64{base, base * 1.25})
 	checkSpiritEvents(t, result, "damage", "风重击", []int{4000, 5000, 6000, 7000, 8000},
 		[]float64{base * 1.2, base * 1.2, base * 1.2, base * 1.2, base})
@@ -97,10 +97,11 @@ func TestPhase51NightLongingChecksSameColorAndOnlyBuffsHeavy(t *testing.T) {
 	}
 	result := simulateSpirit(t, "nightlonging", moves, combat.Skill, combat.Heavy, combat.Skill,
 		combat.Heavy, combat.Light, combat.Ultimate, combat.Heavy)
-	const base = (100 + 78) * 1.036 * .5
+	const base = (100 + 78) * 1.036 * 950 / (950 + 1092)
+	const waterDebuff = (950 + 1092) / (950 + 1092*.995)
 	// 单水+单光没有灵子加成。双水+双光时只有重击获得 20% 增伤与 10% 暴击率。
 	checkSpiritEvents(t, result, "damage", "重击", []int{2000, 4000, 7000},
-		[]float64{base * 1.004, base * 1.208 * 1.05, base * 1.004 * 2 / 1.995})
+		[]float64{base * 1.004, base * 1.208 * 1.05, base * 1.004 * waterDebuff})
 	checkSpiritEvents(t, result, "damage", "普攻", []int{5000}, []float64{base * 1.008})
 }
 

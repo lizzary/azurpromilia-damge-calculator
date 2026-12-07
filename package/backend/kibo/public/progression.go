@@ -6,7 +6,7 @@ import "azurpromilia/combat"
 // Levels exposes selectable levels while keeping the unmodelled panel visible as missing.
 func Levels() map[int]combat.Stats {
 	m := combat.Missing
-	panel := combat.Stats{Attack: m, HP: m, Defense: m, Strength: m, CritRate: m, CritDamage: m}
+	panel := combat.Stats{Attack: m, HP: m, Defense: m, BreakPower: m, Strength: m, CritRate: m, CritDamage: m}
 	levels := map[int]combat.Stats{1: panel}
 	for level := 10; level <= 100; level += 10 {
 		levels[level] = panel

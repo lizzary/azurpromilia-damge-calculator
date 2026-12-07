@@ -29,7 +29,14 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "symphoria", Name: "西芙莉雅", Role: "猛攻", Element: "wind", SecondaryElement: "wood",
-		Levels: map[int]combat.Stats{
+		// 107001，E 木伤四击，风弹五击。露米每轮按一级总倍率与子弹单击倍率还原。
+		BreakRatios: map[string]float64{
+			"疾风之箭·第1段": .1666, "疾风之箭·第2段": 2 * .0958, "疾风之箭·第3段": 3 * .1666,
+			"疾风之箭·重击": 2 * .1583, "绽放": .1583, "露米·重击": 5 * .10,
+			"穿流之舞": 4 * .1083, "穿流之舞·风": 5 * .1083, "露米·穿流之舞": 5 * .10,
+			"露米·自动攻击": 3 * .1833, "烈风回旋曲": 6 * .1416, "余音之痕": 2 * .0883,
+		},
+		Levels: public.WithBreakPower(375, map[int]combat.Stats{
 			1:   public.Stats(50, 240, 2, 12),
 			10:  public.Stats(87, 412, 11, 31),
 			20:  public.Stats(128, 607, 21, 52),
@@ -41,7 +48,7 @@ var Character = combat.Character{
 			80:  public.Stats(566, 2707, 114, 295),
 			90:  public.Stats(658, 3150, 133, 359),
 			100: public.Stats(740, 3544, 153, 422),
-		},
+		}),
 		Skills: map[string][]float64{
 			"light":        {1.11, 1.22, 1.33, 1.44, 1.55, 1.67, 1.78, 1.89, 2, 2.11, 2.22, 2.33},
 			"movingShot":   {0.32, 0.35, 0.38, 0.42, 0.45, 0.48, 0.51, 0.54, 0.58, 0.61, 0.64, 0.67},

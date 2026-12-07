@@ -32,7 +32,15 @@ var lightEnergy = [...]float64{.5699, 3 * .4199, 9 * .15, 4 * .5299}
 
 var definition = combat.Definition{
 	ID: "lanxiangzi", Name: "兰香子", Role: "增幅", Element: "ice", SecondaryElement: "dark",
-	Levels: map[int]combat.Stats{
+	// 101014，第三型每轮三道魂影，各有 15% + 3 × 4% 伤害，冰冲击另计两击。
+	BreakRatios: map[string]float64{
+		"湮魂·第1段": .1416, "湮魂·第2段": 3 * .1055,
+		"湮魂·第3段": 9 * .037, "湮魂·第4段": 4 * .1333, "湮魂·重击": 7 * .0714,
+		"幽寒柩": 4 * .125, "幽寒柩·初始型": 3 * .1287, "幽寒柩·第二型": 6 * .0429,
+		"幽寒柩·第三型": 12 * .0361, "幽寒柩·冲击": 2 * .0361,
+		"深窟幽兰": 13 * .1654, "深窟幽兰·召棺": 4 * .5791, "护影箓": .9916,
+	},
+	Levels: public.WithBreakPower(375, map[int]combat.Stats{
 		1:   public.Stats(56, 254, 3, 8),
 		10:  public.Stats(97, 436, 12, 21),
 		20:  public.Stats(142, 643, 22, 36),
@@ -44,7 +52,7 @@ var definition = combat.Definition{
 		80:  public.Stats(628, 2866, 124, 201),
 		90:  public.Stats(730, 3335, 144, 245),
 		100: public.Stats(820, 3752, 165, 288),
-	},
+	}),
 	Skills: map[string][]float64{
 		"light":       {2.09, 2.3, 2.51, 2.72, 2.93, 3.14, 3.34, 3.55, 3.76, 3.97, 4.18, 4.39},
 		"heavy":       {0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.26},

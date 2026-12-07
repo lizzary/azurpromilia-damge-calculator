@@ -46,7 +46,7 @@ func TestPhase42CathbelleHanyouyouPengpeng(t *testing.T) {
 			for _, action := range tc.moves {
 				req.Actions = append(req.Actions, combat.Input{Action: action})
 			}
-			result, err := catalog.New().Simulate(req)
+			result, err := registryWithTargetDefense(950).Simulate(req)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -98,7 +98,7 @@ func TestPhase42PengpengFullFlurry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := 651 * 3.67 * (1 + 233./4000) * 1.025 / 2
+	want := 651 * 3.67 * (1 + 233./4000) * 1.025 * 950 / (950 + 1092)
 	if math.Abs(res.TotalDamage-want) > .01 || res.DurationMS != 4500 {
 		t.Fatalf("满连段 %.2f/%d ms，需要 %.2f/4500 ms", res.TotalDamage, res.DurationMS, want)
 	}

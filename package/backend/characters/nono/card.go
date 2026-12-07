@@ -42,7 +42,7 @@ func (n *card) Plan(_ combat.Context, action combat.Action, step int) combat.Mov
 	case combat.Ultimate:
 		return combat.Move{Name: "呼拉拉猛锤", DurationMS: combat.Missing, Apply: func(c combat.Context) {
 			c.Hit("呼拉拉猛锤", "earth", c.Ratio("ultimate"))
-			consume(c, 3)
+			consume(c, 3, ultimateMarkBreak)
 			n.chargeFollow = true
 		}}
 	case combat.Enter:
@@ -61,14 +61,14 @@ func (n *card) charged() combat.Move {
 		n.chargeFollow = false
 		c.Hit(name, "earth", c.Ratio("heavy"))
 		c.GainEnergy(heavyEnergy)
-		consume(c, 1)
+		consume(c, 1, heavyMarkBreak)
 		c.Buff(combat.Team, "铛铛铛", "attackPct", attackBuff, attackBuffMS)
 	}}
 }
 
-func consume(c combat.Context, limit int) {
+func consume(c combat.Context, limit int, extraBreak float64) {
 	if count := c.ConsumeMarks("earth", limit); count > 0 {
-		c.Overload("地印超限", "earth", float64(count)*overloadPerMark)
 		public.Pursuit(c, count)
+		c.OverloadWithBreak("地印超限", "earth", float64(count)*overloadPerMark, extraBreak)
 	}
 }

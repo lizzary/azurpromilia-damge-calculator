@@ -9,7 +9,7 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "kataru", Name: "卡塔露", Role: "赋予", Element: "earth", SecondaryElement: "fire",
-		Levels: map[int]combat.Stats{
+		Levels: public.WithBreakPower(375, map[int]combat.Stats{
 			1:   public.Stats(42, 244, 3, 6),
 			10:  public.Stats(73, 420, 12, 17),
 			20:  public.Stats(107, 619, 23, 28),
@@ -21,6 +21,17 @@ var Character = combat.Character{
 			80:  public.Stats(473, 2760, 128, 159),
 			90:  public.Stats(550, 3212, 150, 193),
 			100: public.Stats(618, 3614, 171, 228),
+		}),
+		// 公测 3217420 单段破韧倍率按本卡实际命中数合计。
+		BreakRatios: map[string]float64{
+			"坚盾乱打·第1段":       2 * .1333,
+			"坚盾乱打·第2段":       5 * .0866,
+			"坚盾乱打·第3段/fire":  2 * .0861,
+			"坚盾乱打·第3段/earth": 4 * .0861,
+			"坚盾乱打·反击":        1,
+			"掩身冲锋":           13 * .0865,
+			"弯角的意志":          combat.Missing,
+			"不屈者":            3 * .1666,
 		},
 		Skills: map[string][]float64{
 			"light":       {1.07, 1.18, 1.28, 1.39, 1.5, 1.61, 1.71, 1.82, 1.93, 2.03, 2.14, 2.25},

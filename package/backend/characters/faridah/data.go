@@ -6,22 +6,25 @@ import (
 )
 
 const (
-	lightTotal      = 263
-	heavyEnergy     = 6 * .4399
-	skillEnergy     = 6 * .56
-	enterEnergy     = 7 * .6299
-	skillMarks      = 2
-	ultimateMarks   = 2
-	skillCooldownMS = 18000
-	enterCooldownMS = 24000
-	pursuitWindowMS = 2000
-	exposedMS       = 15000
-	brandBonus      = .15
-	pursuitBonus    = .10
-	overloadPerMark = .40
-	wingMS          = 24000
-	wingCrit        = .08
-	maxStacks       = 6
+	lightTotal             = 263
+	heavyEnergy            = 6 * .4399
+	skillEnergy            = 6 * .56
+	enterEnergy            = 7 * .6299
+	skillMarks             = 2
+	ultimateMarks          = 2
+	skillCooldownMS        = 18000
+	enterCooldownMS        = 24000
+	pursuitWindowMS        = 2000
+	exposedMS              = 15000
+	brandBonus             = .15
+	pursuitBonus           = .10
+	overloadPerMark        = .40
+	secondPursuitMarkBreak = .4835 - .056
+	thirdPursuitMarkBreak  = 4 * (.2595 - .1312)
+	ultimateMarkBreak      = 1.7321 - .25
+	wingMS                 = 24000
+	wingCrit               = .08
+	maxStacks              = 6
 )
 
 var lightRatios = [...]float64{48, 50, 60, 105}
@@ -34,7 +37,7 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "faridah", Name: "法兰塔", Role: "破坏", Element: "wind", SecondaryElement: "thunder",
-		Levels: map[int]combat.Stats{
+		Levels: public.WithBreakPower(770, map[int]combat.Stats{
 			1:   public.Stats(54, 256, 3, 5),
 			10:  public.Stats(93, 439, 12, 14),
 			20:  public.Stats(137, 647, 23, 24),
@@ -46,6 +49,11 @@ var Character = combat.Character{
 			80:  public.Stats(604, 2887, 126, 135),
 			90:  public.Stats(702, 3360, 147, 164),
 			100: public.Stats(789, 3780, 168, 194),
+		}),
+		BreakRatios: map[string]float64{
+			"疾风投羽·第1段": 2 * .0875, "疾风投羽·第2段": 6 * .0583, "疾风投羽·第3段": 5 * .0816, "疾风投羽·第4段": 5 * .0733,
+			"疾风投羽·追击1": 5 * .0566, "疾风投羽·追击2": 11 * .056, "疾风投羽·追击3": 4 * .1312,
+			"疾风投羽·重击": 6 * .1111, "斩彻裂空": 6 * .1388, "风暴再临": 8 * .25, "追猎之翼": 7 * .1583,
 		},
 		Skills: map[string][]float64{
 			"light":           {2.63, 2.89, 3.16, 3.42, 3.68, 3.95, 4.21, 4.47, 4.73, 5, 5.26, 5.52},
@@ -65,6 +73,7 @@ var Character = combat.Character{
 		},
 		SkillGroups: map[string]string{"pursuit1": "light", "pursuit2": "light", "pursuit3": "light", "heavy": "light", "dodgeAttack": "light", "jumpAttack": "light", "jointAttack": "skill", "breakEfficiency": "ultimate", "counter": "enter", "parry": "enter"},
 		Parameters: map[string]float64{
+			"secondPursuitMarkExtraBreak": secondPursuitMarkBreak, "thirdPursuitMarkExtraBreak": thirdPursuitMarkBreak, "ultimateMarkExtraBreak": ultimateMarkBreak,
 			"energyPerSecond": .417, "benchEnergyPerSecond": .2084, "ultimateEnergy": 100,
 			"actionDurationMS": combat.Missing, "skillCooldownMS": skillCooldownMS, "enterCooldownMS": enterCooldownMS,
 			"pursuitWindowMS": pursuitWindowMS, "brandBonus": brandBonus, "pursuitBonus": pursuitBonus, "overloadPerMark": overloadPerMark,

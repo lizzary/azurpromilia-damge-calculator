@@ -60,7 +60,7 @@ func (p *card) Plan(c combat.Context, action combat.Action, step int) combat.Mov
 				earth *= 1 + c.Ratio("ultimateBonus")
 			}
 			c.Hit(m.Name, "earth", earth)
-			c.Hit(m.Name, "light", c.Ratio(key+"Light"))
+			c.Hit(m.Name+"·光", "light", c.Ratio(key+"Light"))
 			if isSkill {
 				c.GainEnergy(skillEnergy)
 			}
@@ -88,7 +88,7 @@ func (p *card) charged() combat.Move {
 			earth *= 1 + c.Ratio("chargedBonus")
 		}
 		c.Hit(name, "earth", earth)
-		c.Hit(name, "light", c.Ratio("chargedLight")*chargedLightPercent[stage]/chargedLightTotalPercent)
+		c.Hit(name+"·光", "light", c.Ratio("chargedLight")*chargedLightPercent[stage]/chargedLightTotalPercent)
 		c.GainEnergy(chargedEnergy[stage])
 		if !c.HasBuff(c.Owner(), talent) {
 			p.stacks = 0

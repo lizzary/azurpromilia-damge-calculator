@@ -49,7 +49,7 @@ func TestFlowerDanceStacksFollowExecutedMove(t *testing.T) {
 		t.Fatalf("flower dance changes = %v, want %v", got, want)
 	}
 	// 90 级小玉 + 灵子：1299 攻、643 强度。触发超限的第一击只吃此前的三层花舞。
-	wantDamage := 1299 * .4 * .5 * (1 + 643.0/4000) * (1 + 643.0/100) * (1 + 3*.065)
+	wantDamage := 1299 * .4 * (950.0 / (950 + 1092)) * (1 + 643.0/4000) * (1 + 643.0/100) * (1 + 3*.065)
 	if math.Abs(windHit-wantDamage) > 1e-8 {
 		t.Fatalf("first wind overload = %f, want %f", windHit, wantDamage)
 	}

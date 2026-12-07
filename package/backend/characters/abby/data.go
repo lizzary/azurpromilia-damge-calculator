@@ -9,17 +9,19 @@ const (
 	heavyOneEnergy = 4 * .61
 	heavyTwoEnergy = 3 + 4*.43
 	// 三型按单击12%、30%、80%与每段总倍率还原，三段分别为10、6、4击。
-	heavyThreeEnergy = 20 * .43
-	skillEnergy      = 5 + 9*.46
-	enterEnergy      = 4 * .6299
-	breakBonus       = .30
-	breakBuffMS      = 24000
-	lightSteps       = 4
-	skillCooldownMS  = 24000
-	enterCooldownMS  = 24000
-	vulnerabilityMS  = 20000
-	pursuitLimit     = 6
-	overloadPerMark  = .4
+	heavyThreeEnergy  = 20 * .43
+	skillEnergy       = 5 + 9*.46
+	enterEnergy       = 4 * .6299
+	breakBonus        = .30
+	breakBuffMS       = 24000
+	lightSteps        = 4
+	skillCooldownMS   = 24000
+	enterCooldownMS   = 24000
+	vulnerabilityMS   = 20000
+	pursuitLimit      = 6
+	overloadPerMark   = .4
+	heavyMarkBreak    = 1.2177 - .1062
+	ultimateMarkBreak = 2.4356 - .184
 )
 
 var lightWeights = [lightSteps]float64{35, 34, 80, 120}
@@ -27,7 +29,7 @@ var lightEnergy = [lightSteps]float64{3 * .34, 6 * .17, 3 * .3899, 2 * .8799}
 
 var definition = combat.Definition{
 	ID: "abby", Name: "阿比", Role: "破坏", Element: "water", SecondaryElement: "wood",
-	Levels: map[int]combat.Stats{
+	Levels: public.WithBreakPower(770, map[int]combat.Stats{
 		1:   public.Stats(54, 257, 3, 5),
 		10:  public.Stats(93, 441, 12, 14),
 		20:  public.Stats(136, 650, 23, 23),
@@ -39,6 +41,12 @@ var definition = combat.Definition{
 		80:  public.Stats(602, 2898, 126, 133),
 		90:  public.Stats(700, 3372, 147, 161),
 		100: public.Stats(786, 3794, 168, 190),
+	}),
+	BreakRatios: map[string]float64{
+		"阿比快打·第1段": 3 * .0861, "阿比快打·第2段": 6 * .043, "阿比快打·第3段": 3 * .0972, "阿比快打·第4段": 2 * .2208,
+		"重击第一型": 4 * .152, "重击第二型": 4 * .1083,
+		"重击第三型": .1062, // 每次接触，三组分别计 10、6、4 次。
+		"阿比突击":  9 * .1148, "阿比咆哮": 4 * .1562, "饿龙吐息": 12 * .184,
 	},
 	Skills: map[string][]float64{
 		"light":            {2.69, 2.96, 3.23, 3.5, 3.77, 4.04, 4.3, 4.57, 4.84, 5.11, 5.38, 5.65},
@@ -64,6 +72,7 @@ var definition = combat.Definition{
 		"enter": "enter", "counter": "enter", "parry": "enter",
 	},
 	Parameters: map[string]float64{
+		"heavyThreeMarkExtraBreak": heavyMarkBreak, "ultimateMarkExtraBreak": ultimateMarkBreak,
 		"lightSteps": lightSteps, "skillCooldownMS": skillCooldownMS, "enterCooldownMS": enterCooldownMS,
 		"vulnerabilityMS": vulnerabilityMS, "overloadPerMark": overloadPerMark, "maxPursuitStacks": pursuitLimit,
 		"heavyOneEnergy": heavyOneEnergy, "heavyTwoEnergy": heavyTwoEnergy, "heavyThreeEnergy": heavyThreeEnergy,

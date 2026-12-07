@@ -33,7 +33,16 @@ var flurryHits = [...]float64{2, 5, 5, 5, 5, 8}
 
 var definition = combat.Definition{
 	ID: "pengpeng", Name: "芃芃", Role: "增幅", Element: "fire", SecondaryElement: "earth",
-	Levels: map[int]combat.Stats{
+	// 101007，连拳按实际输入分别结算；派生重击按 4 × 30% + 50% 还原五击。
+	BreakRatios: map[string]float64{
+		"芃式截拳·第一段": .1833, "芃式截拳·第二段": 3 * .0888, "芃式截拳·第三段": .2666,
+		"芃式截拳·第四段连拳1": 2 * .0541, "芃式截拳·第四段连拳2": 5 * .0541,
+		"芃式截拳·第四段连拳3": 5 * .0541, "芃式截拳·第四段连拳4": 5 * .0541,
+		"芃式截拳·第四段连拳5": 5 * .0541, "芃式截拳·第四段连拳6": 8 * .0541,
+		"芃式截拳·重击": 4 * .0895, "芃式截拳·派生重击": 5 * .1433,
+		"蛟龙戏珠": 9 * .1888, "猛虎扑食": 9 * .2981, "来打我啊！": 4 * .077,
+	},
+	Levels: public.WithBreakPower(375, map[int]combat.Stats{
 		1:   public.Stats(50, 243, 3, 8),
 		10:  public.Stats(86, 417, 12, 20),
 		20:  public.Stats(126, 614, 22, 34),
@@ -45,7 +54,7 @@ var definition = combat.Definition{
 		80:  public.Stats(560, 2739, 121, 192),
 		90:  public.Stats(651, 3187, 142, 233),
 		100: public.Stats(731, 3585, 162, 274),
-	},
+	}),
 	Skills: map[string][]float64{
 		"light":        {3.67, 4.04, 4.4, 4.77, 5.14, 5.51, 5.87, 6.24, 6.61, 6.97, 7.34, 7.71},
 		"heavy":        {0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.26},

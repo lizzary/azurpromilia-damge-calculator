@@ -40,11 +40,6 @@ type Registry struct {
 	Accessories map[Category]map[string]Accessory
 	Dummy       Target
 }
-type Target struct {
-	Name    string  `json:"name"`
-	Level   int     `json:"level"`
-	Defense float64 `json:"defense"`
-}
 
 func group(d Definition, key string) string {
 	if g := d.SkillGroups[key]; g != "" {

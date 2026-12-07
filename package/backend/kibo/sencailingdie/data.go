@@ -23,5 +23,6 @@ var definition = combat.Definition{
 	Parameters: map[string]float64{
 		"strengthBase": strengthBase, "strengthDurationMS": strengthDurationMS,
 		"attackPerStack": attackPerStack, "maxPollenStacks": maxPollenStacks, "pollenDurationMS": pollenDurationMS,
+		"entryBonus": public.EntryTraitBonus, "entryBuffMS": public.EntryTraitMS,
 	},
 }

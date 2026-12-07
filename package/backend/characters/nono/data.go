@@ -6,14 +6,16 @@ import (
 )
 
 const (
-	skillCD         = 16000
-	enterCD         = 24000
-	attackBuff      = .15
-	attackBuffMS    = 24000
-	overloadPerMark = .4
-	heavyEnergy     = 5 * 1.35
-	skillEnergy     = 5 * .8299
-	enterEnergy     = 5 * .79
+	skillCD           = 16000
+	enterCD           = 24000
+	attackBuff        = .15
+	attackBuffMS      = 24000
+	overloadPerMark   = .4
+	heavyMarkBreak    = .9636 - .3366
+	ultimateMarkBreak = 3.0931 - .2145
+	heavyEnergy       = 5 * 1.35
+	skillEnergy       = 5 * .8299
+	enterEnergy       = 5 * .79
 )
 
 // 一级普攻各段的逐击倍率之和，按相同占比分配其余等级的总倍率。
@@ -24,7 +26,7 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "nono", Name: "诺诺", Role: "破坏", Element: "earth",
-		Levels: map[int]combat.Stats{
+		Levels: public.WithBreakPower(770, map[int]combat.Stats{
 			1:   public.Stats(45, 247, 3, 5),
 			10:  public.Stats(77, 425, 12, 14),
 			20:  public.Stats(113, 626, 22, 24),
@@ -36,6 +38,11 @@ var Character = combat.Character{
 			80:  public.Stats(502, 2792, 121, 135),
 			90:  public.Stats(583, 3249, 142, 164),
 			100: public.Stats(655, 3655, 162, 194),
+		}),
+		BreakRatios: map[string]float64{
+			"咻咻嘿咻·第1段": 2 * .0875, "咻咻嘿咻·第2段": 3 * .0833, "咻咻嘿咻·第3段": 5 * .09,
+			"咻咻嘿咻·第4段": 2 * .1458, "咻咻嘿咻·第5段": 6 * .093,
+			"咻咻嘿咻·三段蓄力": 5 * .3366, "轰隆隆锤": 5 * .2083, "呼拉拉猛锤": 8 * .2145, "嘭咚锤": 5 * .1966,
 		},
 		Skills: map[string][]float64{
 			"light":       {3.36, 3.7, 4.03, 4.37, 4.7, 5.04, 5.38, 5.71, 6.05, 6.38, 6.72, 7.06},
@@ -53,6 +60,7 @@ var Character = combat.Character{
 		},
 		SkillGroups: map[string]string{"chargeOne": "light", "chargeTwo": "light", "heavy": "light", "dodgeAttack": "light", "jumpAttack": "light", "jointAttack": "skill", "counter": "enter", "parry": "enter"},
 		Parameters: map[string]float64{
+			"heavyMarkExtraBreak": heavyMarkBreak, "ultimateMarkExtraBreak": ultimateMarkBreak,
 			"energyPerSecond": .417, "benchEnergyPerSecond": .2084, "ultimateEnergy": 100,
 			"lightSteps": 5, "actionDurationMS": combat.Missing, "followWindowMS": combat.Missing, "skillCooldownMS": skillCD, "enterCooldownMS": enterCD,
 			"attackBonus": attackBuff, "attackBuffMS": attackBuffMS, "overloadPerMark": overloadPerMark,

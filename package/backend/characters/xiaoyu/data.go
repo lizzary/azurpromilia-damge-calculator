@@ -35,13 +35,23 @@ var bondLightEnergy = [...]float64{9 * .27, 12 * .2099, 5 * .27}
 var bondLightShares = [...]float64{120.0 / 380, 160.0 / 380, 100.0 / 380}
 
 func stats(attack, hp, defense, strength float64) combat.Stats {
-	return combat.Stats{Attack: attack, HP: hp, Defense: defense, Strength: strength, CritRate: .05, CritDamage: 1.5}
+	return combat.Stats{Attack: attack, HP: hp, Defense: defense, BreakPower: 375, Strength: strength, CritRate: .05, CritDamage: 1.5}
 }
 
 var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "xiaoyu", Name: "涂山小玉", Role: "猛攻", Element: "wind", SecondaryElement: "light",
+		// 公测 101010 各形态的单击削韧率；整招合并命中，次数与上方单目标回能一致。
+		BreakRatios: map[string]float64{
+			"印记超限/light": .0937,
+			"画扇春·1":      .1666, "画扇春·2": 4 * .0729, "画扇春·3": 10 * .0391,
+			"画扇春·4": 4 * .0625, "画扇春·5": 8 * .0385,
+			"结缘普攻·1": 9 * .0666, "结缘普攻·2": 12 * .052, "结缘普攻·3": 5 * .0666,
+			"重击": 7 * .0892, "强化重击": 5 * .1066,
+			"特殊重击": 8 * .0927, "强化特殊重击": 12 * .0416,
+			"落花影": 8 * .0895, "世间缘": 12 * .1909, "驭仙风": 8 * .0989,
+		},
 		Levels: map[int]combat.Stats{
 			1: stats(54, 254, 3, 13), 10: stats(94, 436, 12, 34),
 			20: stats(138, 643, 22, 58), 30: stats(192, 902, 33, 81),

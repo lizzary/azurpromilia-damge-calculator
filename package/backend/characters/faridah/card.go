@@ -14,9 +14,15 @@ type card struct {
 
 func (f *card) resetChain() { f.nextLight, f.pursuit, f.pursuitUntil = 1, 0, 0 }
 
-func (f *card) OnEvent(_ combat.Context, e combat.Event) {
-	if e.Kind == "switch" {
+func (f *card) OnEvent(c combat.Context, e combat.Event) {
+	switch e.Kind {
+	case "switch":
 		f.resetChain()
+	case "stanceBroken":
+		if c.HasBuff(combat.Enemy, "烙印") {
+			c.RemoveBuff(combat.Enemy, "烙印")
+			c.Buff(combat.Enemy, "烙印·易伤", "vulnerability", brandBonus, exposedMS)
+		}
 	}
 }
 
@@ -49,18 +55,18 @@ func (f *card) Plan(c combat.Context, action combat.Action, _ int) combat.Move {
 	case combat.Skill:
 		return combat.Move{Name: "斩彻裂空", CooldownMS: skillCooldownMS, DurationMS: combat.Missing, Apply: func(c combat.Context) {
 			f.resetChain()
+			// 每次施加的烙印按触发一次处理。该次命中亦可破架，易伤从破架后的伤害起算。
+			c.Buff(combat.Enemy, "烙印", "", 0, combat.Permanent)
 			c.Hit("斩彻裂空", "wind", c.Ratio("skill"))
 			c.GainEnergy(skillEnergy)
 			c.AddMarks("wind", skillMarks)
-			// 木桩不进入架势破坏；记录待触发的烙印，伤害公式不读取该条件加成。
-			c.Buff(combat.Enemy, "烙印", "brokenVulnerability", brandBonus, combat.Permanent)
 			f.openPursuit(c)
 		}}
 	case combat.Ultimate:
 		return combat.Move{Name: "风暴再临", DurationMS: combat.Missing, Apply: func(c combat.Context) {
 			f.resetChain()
 			c.Hit("风暴再临", "wind", c.Ratio("ultimate"))
-			if f.consume(c, ultimateMarks) {
+			if f.consume(c, ultimateMarks, ultimateMarkBreak) {
 				c.Buff(c.Owner(), "风暴再临", "breakEfficiency", c.Ratio("breakEfficiency"), exposedMS)
 			}
 		}}
@@ -83,8 +89,11 @@ func (f *card) followUp() combat.Move {
 		f.wing(c)
 		c.Hit(name, "wind", c.Ratio(key))
 		c.GainEnergy(pursuitEnergy[stage-1])
-		if stage >= 2 {
-			f.consume(c, 1)
+		switch stage {
+		case 2:
+			f.consume(c, 1, secondPursuitMarkBreak)
+		case 3:
+			f.consume(c, 1, thirdPursuitMarkBreak)
 		}
 		if stage == 3 {
 			f.pursuit = 0
@@ -103,15 +112,15 @@ func (f *card) wing(c combat.Context) {
 	c.Buff(c.Active(), "扬翼", "critDamage", wingCrit*float64(f.wingStacks), wingMS)
 }
 
-func (f *card) consume(c combat.Context, required int) bool {
+func (f *card) consume(c combat.Context, required int, extraBreak float64) bool {
 	// 必须有完整的一组同属性印记。风雷均足够时按文案顺序优先风。
 	for _, el := range []string{"wind", "thunder"} {
 		if c.Marks(el) < required {
 			continue
 		}
 		c.ConsumeMarks(el, required)
-		c.Overload("印记超限", el, overloadPerMark*float64(required))
 		public.Pursuit(c, required)
+		c.OverloadWithBreak("印记超限", el, overloadPerMark*float64(required), extraBreak)
 		return true
 	}
 	return false

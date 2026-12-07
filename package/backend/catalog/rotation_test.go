@@ -9,6 +9,17 @@ import (
 	"azurpromilia/combat"
 )
 
+// The phase 4–6 hand calculations in the maintenance guide used 950 defense.
+func registryWithTargetDefense(defense float64) combat.Registry {
+	r := catalog.New()
+	level := r.Dummy.Level
+	panel := r.Dummy.Levels[level]
+	panel.Defense = defense
+	r.Dummy.Defense = defense
+	r.Dummy.Levels = map[int]combat.TargetPanel{level: panel}
+	return r
+}
+
 // The complete rotation from 后端开发需求.md, shared by the bare and equipped parties.
 func threeCharacterRotation() combat.Request {
 	maple, lily, xiaoyu := 1, 2, 0

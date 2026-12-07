@@ -9,7 +9,7 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "starborn", Name: "星临者", Role: "增幅", Element: "none", SecondaryElement: "",
-		Levels: map[int]combat.Stats{
+		Levels: public.WithBreakPower(375, map[int]combat.Stats{
 			1:   public.Stats(44, 242, 2, 8),
 			10:  public.Stats(76, 415, 11, 21),
 			20:  public.Stats(112, 612, 21, 35),
@@ -21,6 +21,19 @@ var Character = combat.Character{
 			80:  public.Stats(494, 2728, 116, 196),
 			90:  public.Stats(575, 3175, 135, 238),
 			100: public.Stats(646, 3572, 155, 280),
+		}),
+		// 公测 3217420 单段破韧倍率按本卡实际命中数合计。
+		BreakRatios: map[string]float64{
+			"跃动之星·第1段":  .1666,
+			"跃动之星·第2段":  4 * .0812,
+			"跃动之星·第3段":  6 * .0666,
+			"跃动之星·第4段":  4 * .0937,
+			"跃动之星·第5段":  5 * .0533,
+			"跃动之星·重击":   .4581,
+			"跃动之星·派生重击": 9 * .0555,
+			"跃动之星·突刺":   combat.Missing,
+			"明耀之光":      9 * .05,
+			"终将归于星海":    1.2498,
 		},
 		Skills: map[string][]float64{
 			"light":       {2.02, 2.22, 2.42, 2.63, 2.83, 3.03, 3.23, 3.43, 3.64, 3.84, 4.04, 4.24},

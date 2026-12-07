@@ -5,9 +5,9 @@ import (
 	"azurpromilia/kibo/public"
 )
 
-var Kibo = public.Active(definition, skillName, cast)
+var Kibo = public.AgainstBrokenTarget(definition, skillName, cast, "獠牙", "brokenCritDamage", brokenCritDamage)
 
 func cast(c combat.Context) {
-	// 「獠牙」需要对已破架敌方造成奇波伤害，当前木桩保持架势。
+	// 「獠牙」只修正利牙虎自身对已破架敌方造成的暴击伤害。
 	c.Buff(combat.KiboTarget(c.Owner()), "暴击率提高·小", "critRate", critRate, durationMS)
 }

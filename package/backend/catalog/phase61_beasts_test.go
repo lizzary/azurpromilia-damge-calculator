@@ -17,7 +17,7 @@ func TestPhase61BeastActiveEffects(t *testing.T) {
 	}{
 		{"tiezongbazhu", "霸主奔袭", "thunderDamage", combat.Team, []float64{.23, .27, .33, .39, .43}},
 		{"yanzongbazhu", "烈焰滚滚", "breakVulnerability", combat.Enemy, []float64{.70, .70, .70, .70, .70}},
-		{"juedouxi", "角斗重锤", "", 0, nil},
+		{"juedouxi", "角斗重锤", "brokenAttackPct", combat.KiboTarget(0), []float64{.15, .15, .15, .15, .15}},
 		{"leiguanmao", "雷冠之力", "", 0, nil},
 	} {
 		t.Run(tc.id, func(t *testing.T) {
@@ -52,7 +52,11 @@ func TestPhase61BeastActiveEffects(t *testing.T) {
 					t.Fatalf("level %d refreshed effects = %+v", level, got.Buffs)
 				}
 				b := got.Buffs[0]
-				if b.Stat != tc.stat || b.Target != tc.target || b.EndMS != 16000 || math.Abs(b.Amount-tc.amounts[level-1]) > 1e-8 {
+				wantEnd := 16000
+				if tc.id == "juedouxi" {
+					wantEnd = combat.Permanent
+				}
+				if b.Stat != tc.stat || b.Target != tc.target || b.EndMS != wantEnd || math.Abs(b.Amount-tc.amounts[level-1]) > 1e-8 {
 					t.Fatalf("level %d effect = %+v", level, b)
 				}
 			}

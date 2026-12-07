@@ -19,7 +19,7 @@ func TestPhase42NonoDamage(t *testing.T) {
 		Team:    []combat.Build{{ID: "nono", Kibo: &combat.Attachment{ID: "yinbawa"}, Spirit: &combat.Attachment{ID: "farmingtime"}}},
 		Actions: []combat.Input{{Action: combat.Kibo}, {Action: combat.Skill}, {Action: combat.Ultimate}, {Action: combat.Light}, {Action: combat.Light}, {Action: combat.Heavy}},
 	}
-	r, err := catalog.New().Simulate(req)
+	r, err := registryWithTargetDefense(950).Simulate(req)
 	if err != nil {
 		t.Fatal(err)
 	}

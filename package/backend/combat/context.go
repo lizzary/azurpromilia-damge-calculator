@@ -150,7 +150,26 @@ type BuffState struct {
 // Permanent is an untimed buff duration and end time, distinct from Missing.
 const Permanent = -2
 
-func (b BuffState) activeAt(ms int) bool { return b.EndMS == Permanent || b.EndMS > ms }
+// UntilStanceRestored is an enemy effect that expires on a real stance refill.
+const UntilStanceRestored = -3
+
+func (b BuffState) activeAt(ms int) bool {
+	return b.EndMS == Permanent || b.EndMS == UntilStanceRestored || b.EndMS > ms
+}
+
+func (c frame) expireStanceBuffs() {
+	var expired []*BuffState
+	c.buffs = slices.DeleteFunc(c.buffs, func(b *BuffState) bool {
+		if b.Target != Enemy || b.EndMS != UntilStanceRestored {
+			return false
+		}
+		expired = append(expired, b)
+		return true
+	})
+	for _, b := range expired {
+		c.emit(Event{Kind: "buffExpired", Slot: c.owner, Name: b.ID, Target: &b.Target})
+	}
+}
 
 // StackBuff adds a layer to a shared, refreshable effect and returns the new amount.
 func (c frame) StackBuff(target int, id, stat string, perStack float64, maxStacks, durationMS int) float64 {
@@ -168,13 +187,13 @@ func (c frame) StackBuff(target int, id, stat string, perStack float64, maxStack
 
 func (c frame) Buff(target int, id, stat string, amount float64, duration int) {
 	b := &BuffState{target, id, stat, amount, c.now + duration}
-	if duration == Permanent {
-		b.EndMS = Permanent
+	if duration == Permanent || duration == UntilStanceRestored {
+		b.EndMS = duration
 	}
 	c.buffs = slices.DeleteFunc(c.buffs, func(old *BuffState) bool { return old.Target == target && old.ID == id && old.Stat == stat })
 	c.buffs = append(c.buffs, b)
 	c.emit(Event{Kind: "buff", Slot: c.owner, Action: c.action, Name: id, Stat: stat, Value: amount, Target: &target, DurationMS: duration})
-	if duration == Permanent {
+	if duration == Permanent || duration == UntilStanceRestored {
 		return
 	}
 	c.schedule(duration, 0, func() {
@@ -213,7 +232,21 @@ func (c frame) bonus(slot int, stat string) float64 {
 }
 func (c frame) Stat(slot int, key string) float64 {
 	if slot == Enemy {
-		if key == "defense" {
+		switch key {
+		case "hp":
+			return c.target.HP
+		case "maxHP":
+			return c.target.MaxHP
+		case "toughness":
+			return c.target.Toughness
+		case "maxToughness":
+			return c.target.MaxToughness
+		case "broken":
+			if c.target.Broken {
+				return 1
+			}
+			return 0
+		case "defense":
 			return c.target.Defense*(1+c.bonus(Enemy, "defensePct")) + c.bonus(Enemy, "defense")
 		}
 		return c.bonus(Enemy, key)
@@ -221,6 +254,17 @@ func (c frame) Stat(slot int, key string) float64 {
 	return c.BaseStat(slot, key)*(1+c.BaseStat(slot, key+"Pct")+c.bonus(slot, key+"Pct")) + c.bonus(slot, key)
 }
 func (c frame) BaseStat(slot int, key string) float64 {
+	if slot == Enemy {
+		switch key {
+		case "hp", "maxHP":
+			return c.target.MaxHP
+		case "toughness", "maxToughness":
+			return c.target.MaxToughness
+		case "defense":
+			return c.target.Defense
+		}
+		return 0
+	}
 	if slot <= KiboTarget(0) {
 		if k := c.targetKibo(slot); k != nil {
 			return panel(k.def.Levels[k.level], key, true)

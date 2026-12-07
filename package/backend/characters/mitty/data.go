@@ -30,7 +30,7 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "mitty", Name: "米蒂", Role: "增幅", Element: "thunder",
-		Levels: map[int]combat.Stats{
+		Levels: public.WithBreakPower(375, map[int]combat.Stats{
 			1:   public.Stats(43, 242, 2, 8),
 			10:  public.Stats(75, 415, 11, 20),
 			20:  public.Stats(110, 612, 21, 33),
@@ -42,6 +42,18 @@ var Character = combat.Character{
 			80:  public.Stats(486, 2728, 118, 188),
 			90:  public.Stats(565, 3175, 137, 228),
 			100: public.Stats(635, 3572, 157, 268),
+		}),
+		// 公测 3217420 单段破韧倍率按本卡实际命中数合计。
+		BreakRatios: map[string]float64{
+			"破空箭·第1段": 2 * .1458,
+			"破空箭·第2段": 3 * .1388,
+			"破空箭·第3段": 4 * .1458,
+			"破空箭·满蓄力": .6416,
+			"闪电球":     .0833,
+			"迅风箭":     11 * .0848,
+			"雷电强袭":    4 * .4166,
+			"闪电链":     .0925,
+			"唤雷箭":     11 * .0681,
 		},
 		Skills: map[string][]float64{
 			"light":       {1.7, 1.87, 2.04, 2.21, 2.38, 2.55, 2.72, 2.89, 3.06, 3.23, 3.4, 3.57},

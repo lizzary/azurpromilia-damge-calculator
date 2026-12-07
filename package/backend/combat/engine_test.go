@@ -45,7 +45,7 @@ func inputs(kinds ...Action) []Input {
 }
 func run(t *testing.T, r Registry, team []Build, actions []Input) Result {
 	t.Helper()
-	result, err := r.Simulate(Request{team, actions})
+	result, err := r.Simulate(Request{Team: team, Actions: actions})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +180,7 @@ func TestAvailabilityComboAndNoTail(t *testing.T) {
 	if !reflect.DeepEqual(steps, []float64{1, 1}) {
 		t.Fatal(steps)
 	}
-	if _, err := r.Simulate(Request{team, inputs(Skill, Light, Skill)}); err == nil {
+	if _, err := r.Simulate(Request{Team: team, Actions: inputs(Skill, Light, Skill)}); err == nil {
 		t.Fatal("accepted early recast")
 	}
 	result = run(t, r, team, inputs(Ultimate))

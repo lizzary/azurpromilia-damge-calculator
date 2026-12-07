@@ -27,7 +27,7 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "shalle", Name: "夏儿", Role: "爆发", Element: "water", SecondaryElement: "light",
-		Levels: map[int]combat.Stats{
+		Levels: public.WithBreakPower(560, map[int]combat.Stats{
 			1:   public.Stats(59, 259, 3, 5),
 			10:  public.Stats(102, 444, 12, 14),
 			20:  public.Stats(149, 655, 23, 23),
@@ -39,6 +39,20 @@ var Character = combat.Character{
 			80:  public.Stats(660, 2919, 129, 133),
 			90:  public.Stats(767, 3397, 151, 161),
 			100: public.Stats(862, 3821, 172, 190),
+		}),
+		// 公测 3217420 单段破韧倍率按本卡实际命中数合计。
+		BreakRatios: map[string]float64{
+			"流水贯石·第1段": 2 * .0833,
+			"流水贯石·第2段": 2 * .105,
+			"流水贯石·第3段": 3 * .105,
+			"流水贯石·第4段": 2 * .175,
+			"流水贯石·第5段": 5 * .0916,
+			"流水贯石·第6段": 9 * .0537,
+			"流水贯石·重击":  5*.1516 + .1916,
+			"流水贯石·投枪":  combat.Missing,
+			"旋光":       .7161,
+			"恒世之枪":     1.8997,
+			"踏波":       1.2828,
 		},
 		Skills: map[string][]float64{
 			"light":        {4.41, 4.85, 5.29, 5.73, 6.17, 6.62, 7.06, 7.5, 7.94, 8.38, 8.82, 9.26},

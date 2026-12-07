@@ -31,7 +31,7 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "morwyn", Name: "末音", Role: "猛攻", Element: "thunder", SecondaryElement: "wind",
-		Levels: map[int]combat.Stats{
+		Levels: public.WithBreakPower(375, map[int]combat.Stats{
 			1:   public.Stats(56, 256, 3, 13),
 			10:  public.Stats(97, 439, 12, 32),
 			20:  public.Stats(142, 647, 22, 54),
@@ -43,6 +43,25 @@ var Character = combat.Character{
 			80:  public.Stats(630, 2887, 124, 304),
 			90:  public.Stats(732, 3360, 144, 370),
 			100: public.Stats(823, 3780, 165, 435),
+		}),
+		// 公测 3217420 单段破韧倍率按本卡实际命中数合计。
+		BreakRatios: map[string]float64{
+			"哈库茵剑舞·重击":          .6915,
+			"涌雷动之跃":             .3332,
+			"绽华章之舞":             1.9572,
+			"凝飓风之旋":             .9,
+			"涌雷动之跃·追击":          .2748,
+			"凝飓风之旋·追击":          .2748,
+			"哈库茵剑舞·第1段/thunder": 1 * .0666,
+			"哈库茵剑舞·第1段/wind":    1 * .0666,
+			"哈库茵剑舞·第2段/thunder": 3 * .0645,
+			"哈库茵剑舞·第2段/wind":    1 * .0645,
+			"哈库茵剑舞·第3段/thunder": 4 * .0601,
+			"哈库茵剑舞·第3段/wind":    5 * .0601,
+			"哈库茵剑舞·第4段/thunder": 4 * .0761,
+			"哈库茵剑舞·第4段/wind":    3 * .0761,
+			"哈库茵剑舞·第5段/thunder": 8 * .065,
+			"哈库茵剑舞·第5段/wind":    2 * .065,
 		},
 		Skills: map[string][]float64{
 			"light":       {3.63, 3.99, 4.36, 4.72, 5.08, 5.45, 5.81, 6.17, 6.53, 6.9, 7.26, 7.62},

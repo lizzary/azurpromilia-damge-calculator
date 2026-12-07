@@ -39,7 +39,7 @@ func (m *card) Plan(c combat.Context, action combat.Action, step int) combat.Mov
 				arrows = 3
 			}
 			// 三箭均命中同一木桩，额外两箭沿用满蓄力的直击倍率。
-			c.Hit(move.Name, "thunder", float64(arrows)*c.Ratio("heavy"))
+			c.HitGroup(move.Name, "thunder", c.Ratio("heavy"), arrows)
 			c.GainEnergy(float64(arrows) * arrowEnergy)
 			if charged {
 				c.RemoveBuff(c.Owner(), "蓄电")
@@ -53,7 +53,7 @@ func (m *card) Plan(c combat.Context, action combat.Action, step int) combat.Mov
 			// 每颗独立存续两秒并放电十二次；固定木桩上同帧的多球伤害合并记录。
 			for tick := 1; tick <= orbHits; tick++ {
 				c.After(tick*orbMS/orbHits, func(c combat.Context) {
-					c.Hit("闪电球", "thunder", float64(arrows)*c.Ratio("orb"))
+					c.HitGroup("闪电球", "thunder", c.Ratio("orb"), arrows)
 				})
 			}
 		}

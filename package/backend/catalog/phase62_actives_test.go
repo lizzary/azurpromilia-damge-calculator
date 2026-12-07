@@ -22,10 +22,13 @@ func TestPhase62ActiveEffects(t *testing.T) {
 		buffs           []buff
 	}{
 		{"sirong", "绒心光线", "", nil},
-		{"sanjiaoxi", "砸地锤击", "", nil},
+		{"sanjiaoxi", "砸地锤击", "", []buff{{"brokenAttackPct", self, combat.Permanent, []float64{.15}}}},
 		{"luoyilai", "光耀连袭", "", []buff{{"lightVulnerability", combat.Enemy, 5000, []float64{.43}}}},
 		{"tingyushou", "雷霆闪击", "thunder", []buff{{"vulnerability", combat.Enemy, 16000, []float64{.08}}}},
-		{"liyahu", "冰牙横扫", "", []buff{{"critRate", self, 16000, []float64{.04}}}},
+		{"liyahu", "冰牙横扫", "", []buff{
+			{"brokenCritDamage", self, combat.Permanent, []float64{.32}},
+			{"critRate", self, 16000, []float64{.04}},
+		}},
 		{"heibaiwuan", "摄灵领域", "dark", []buff{
 			{"critRate", combat.Team, combat.Permanent, []float64{.095}},
 			{"critDamage", combat.Team, 16000, []float64{.368, .432, .528, .624, .688}},

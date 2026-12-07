@@ -27,7 +27,7 @@ func TestPhase41MorwynShalleFaridahDamage(t *testing.T) {
 			for _, action := range tc.actions {
 				actions = append(actions, combat.Input{Action: action})
 			}
-			result, err := catalog.New().Simulate(combat.Request{
+			result, err := registryWithTargetDefense(950).Simulate(combat.Request{
 				Team:    []combat.Build{{ID: tc.id, Kibo: &combat.Attachment{ID: tc.kibo}, Spirit: &combat.Attachment{ID: tc.spirit}}},
 				Actions: actions,
 			})

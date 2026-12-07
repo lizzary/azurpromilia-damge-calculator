@@ -9,7 +9,7 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "anais", Name: "艾妮丝", Role: "赋予", Element: "light", SecondaryElement: "earth",
-		Levels: map[int]combat.Stats{
+		Levels: public.WithBreakPower(375, map[int]combat.Stats{
 			1:   public.Stats(43, 252, 3, 7),
 			10:  public.Stats(74, 434, 12, 18),
 			20:  public.Stats(109, 639, 22, 30),
@@ -21,6 +21,17 @@ var Character = combat.Character{
 			80:  public.Stats(484, 2849, 120, 168),
 			90:  public.Stats(562, 3315, 140, 204),
 			100: public.Stats(632, 3730, 160, 240),
+		}),
+		// 公测 3217420 单段破韧倍率按本卡实际命中数合计。
+		BreakRatios: map[string]float64{
+			"慈爱的惩戒·第1段":      2 * .0458,
+			"慈爱的惩戒·第2段":      3 * .0694,
+			"慈爱的惩戒·第3段":      7 * .1202,
+			"慈爱的惩戒·重击":       3 * .1805,
+			"慈爱的惩戒·重击第二型":    14 * .0595,
+			"不许捣乱哦":          5 * .0916,
+			"治疗时间到":          8 * .1802,
+			"治疗时间到·超限/light": .0937,
 		},
 		Skills: map[string][]float64{
 			"light":       {1.39, 1.53, 1.67, 1.81, 1.95, 2.09, 2.22, 2.36, 2.5, 2.64, 2.78, 2.92},

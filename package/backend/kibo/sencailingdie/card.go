@@ -1,4 +1,4 @@
-// Package sencailingdie implements 森彩灵蝶's active skill and its on-cast trait.
+// Package sencailingdie implements 森彩灵蝶's active skill and traits.
 package sencailingdie
 
 import (
@@ -6,7 +6,19 @@ import (
 	"azurpromilia/kibo/public"
 )
 
-var Kibo = public.Active(definition, "幻惑之风", cast)
+var Kibo = combat.Accessory{
+	Definition: definition, SourceStages: public.SourceStages(),
+	New: func(combat.Attachment) combat.Card { return &card{} },
+}
+
+type card struct{ public.EntryTrait }
+
+func (*card) Plan(_ combat.Context, action combat.Action, _ int) combat.Move {
+	if action != combat.Kibo {
+		return combat.Move{}
+	}
+	return combat.Move{Name: "幻惑之风", Apply: cast}
+}
 
 func cast(ctx combat.Context) {
 	owner := ctx.Owner()

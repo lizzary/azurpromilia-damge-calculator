@@ -7,12 +7,11 @@ import (
 	"slices"
 	"testing"
 
-	"azurpromilia/catalog"
 	"azurpromilia/combat"
 )
 
 func TestPhase52PurpleSpiritRotations(t *testing.T) {
-	registry := catalog.New()
+	registry := registryWithTargetDefense(950)
 	available := make(map[string]combat.Accessory)
 	for _, spirit := range registry.Accessories[combat.Spirits] {
 		if spirit.Rarity == "紫色" {

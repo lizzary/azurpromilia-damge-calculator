@@ -30,7 +30,7 @@ var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
 		ID: "terara", Name: "忒拉拉", Role: "猛攻", Element: "fire", SecondaryElement: "wind",
-		Levels: map[int]combat.Stats{
+		Levels: public.WithBreakPower(375, map[int]combat.Stats{
 			1:   public.Stats(46, 242, 2, 12),
 			10:  public.Stats(80, 415, 11, 32),
 			20:  public.Stats(117, 612, 21, 53),
@@ -42,6 +42,20 @@ var Character = combat.Character{
 			80:  public.Stats(520, 2728, 118, 301),
 			90:  public.Stats(604, 3175, 137, 366),
 			100: public.Stats(679, 3572, 157, 431),
+		}),
+		// 公测 3217420 单段破韧倍率按本卡实际命中数合计。
+		BreakRatios: map[string]float64{
+			"狼行焰影·第1段":  2 * .0708,
+			"狼行焰影·第2段":  4 * .0645,
+			"狼行焰影·第3段":  7 * .0595,
+			"狼行焰影·第4段":  8 * .0625,
+			"狼行焰影·第5段":  4 * .1312,
+			"狼行焰影·重击":   .5415,
+			"狼行焰影·派生重击": 12*.0833 + 4*.1395,
+			"跃空行枪":      .6912,
+			"奔野之狼":      .783,
+			"灼焰烈舞/fire": .1296,
+			"灼焰烈舞/wind": 8 * .1296,
 		},
 		Skills: map[string][]float64{
 			"light":        {3.34, 3.67, 4.01, 4.34, 4.68, 5.01, 5.34, 5.68, 6.01, 6.35, 6.68, 7.01},

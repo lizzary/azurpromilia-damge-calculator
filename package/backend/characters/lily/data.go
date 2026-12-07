@@ -18,11 +18,18 @@ var lightEnergy = [...]float64{3 * .2099, 4 * .28, 6 * .2199, 5 * .28, 5 * .55}
 
 // 各级基础面板不含星赐、定弦、好感或装备。暴击伤害使用暴击时的总倍率。
 func base(attack, hp, defense, strength float64) combat.Stats {
-	return combat.Stats{Attack: attack, HP: hp, Defense: defense, Strength: strength, CritRate: 0.05, CritDamage: 1.5}
+	return combat.Stats{Attack: attack, HP: hp, Defense: defense, BreakPower: 375, Strength: strength, CritRate: 0.05, CritDamage: 1.5}
 }
 
 var definition = combat.Definition{
 	ID: "lily", Name: "莉莉", Role: "增幅", Element: "wind",
+	// 公测 102001，按形态 0 完整命中的各段总和；守护反击需要来袭攻击。
+	BreakRatios: map[string]float64{
+		"皇家枪术·第1段": 3 * .0527, "皇家枪术·第2段": 4 * .0687,
+		"皇家枪术·第3段": 6 * .0555, "皇家枪术·第4段": 5 * .07,
+		"皇家枪术·第5段": 5 * .1366, "皇家枪术·重击": 5 * .1233,
+		"不屈之心": 5 * .155, "绝境高墙": 12 * .1916,
+	},
 	Levels: map[int]combat.Stats{
 		1:   base(43, 245, 3, 8),
 		10:  base(74, 421, 13, 21),

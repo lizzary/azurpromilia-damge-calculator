@@ -81,7 +81,7 @@ func (s *card) Plan(_ combat.Context, action combat.Action, step int) combat.Mov
 		m.Apply = func(c combat.Context) {
 			c.Hit(m.Name, "wood", c.Ratio("skill"))
 			consume(c, "wood", 1)
-			c.Hit(m.Name, "wind", c.Ratio("skillWind"))
+			c.Hit(m.Name+"·风", "wind", c.Ratio("skillWind"))
 			c.Hit("露米·穿流之舞", "wind", c.Ratio("lumiSkill"))
 			c.GainEnergy(skillEnergy)
 		}

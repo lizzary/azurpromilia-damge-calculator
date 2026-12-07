@@ -42,11 +42,19 @@ var lightSequence = [lightSteps][]hitGroup{
 var lightEnergy = [lightSteps]float64{4 * .23, 6 * .23, 6 * .18, 9 * .2399}
 
 func base(attack, hp, defense, strength float64) combat.Stats {
-	return combat.Stats{Attack: attack, HP: hp, Defense: defense, Strength: strength, CritRate: .05, CritDamage: 1.5}
+	return combat.Stats{Attack: attack, HP: hp, Defense: defense, BreakPower: 375, Strength: strength, CritRate: .05, CritDamage: 1.5}
 }
 
 var definition = combat.Definition{
 	ID: "maple", Name: "枫糖", Role: "增幅", Element: "light", SecondaryElement: "wood",
+	// 公测 199008。普攻、重击、二段 E 和离场在卡内逐击调用，直接取每击削韧率。
+	// 大招本体合并为一次结算，280% 攻击倍率对应 6 × 30% + 1 × 100%。
+	BreakRatios: map[string]float64{
+		"星喵舞步·第1段": .0583, "星喵舞步·第2段": .0583,
+		"星喵舞步·第3段": .0444, "星喵舞步·第4段": .0611,
+		"星喵舞步·重击": .1083, "闪亮旋风·二段": .1904, "元气鼓舞": .05,
+		"肉垫冲击": 7 * .2261, field: .1583,
+	},
 	Levels: map[int]combat.Stats{
 		1: base(50, 247, 3, 8), 10: base(86, 425, 12, 21), 20: base(126, 626, 22, 35),
 		30: base(176, 879, 32, 49), 40: base(226, 1133, 42, 70), 50: base(306, 1534, 60, 98),

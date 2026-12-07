@@ -6,7 +6,6 @@ import (
 	"math/rand"
 	"testing"
 
-	"azurpromilia/catalog"
 	"azurpromilia/combat"
 )
 
@@ -18,7 +17,7 @@ func TestPhase61KiboRotations(t *testing.T) {
 		"kukuerke", "biyulinglong", "liaoyanchilong", "xingyunyiou", "rongxinbulini",
 	}
 	draw := rand.New(rand.NewSource(610)).Perm(len(pool))
-	registry := catalog.New()
+	registry := registryWithTargetDefense(950)
 	for round, tc := range []struct {
 		kibos  [3]string
 		damage [3]float64
@@ -28,7 +27,8 @@ func TestPhase61KiboRotations(t *testing.T) {
 		{[3]string{"yanzongbazhu", "biyulinglong", "amaerdiya"}, [3]float64{7603.65, 7296.35, 17616.92}, 32516.92},
 	} {
 		t.Run(fmt.Sprintf("round_%d", round+1), func(t *testing.T) {
-			req := combat.Request{Team: []combat.Build{
+			// This hand calculation assumes a target that keeps its stance.
+			req := combat.Request{Target: combat.TargetOptions{ToughnessMode: "infinite"}, Team: []combat.Build{
 				{ID: "ruby", Level: 90, Spirit: &combat.Attachment{ID: "sleepbaby"}},
 				{ID: "cathbelle", Level: 90, Spirit: &combat.Attachment{ID: "juicestone"}},
 				{ID: "shalle", Level: 90, Spirit: &combat.Attachment{ID: "farmingtime"}},

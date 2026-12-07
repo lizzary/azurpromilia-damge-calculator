@@ -7,7 +7,6 @@ import (
 	"slices"
 	"testing"
 
-	"azurpromilia/catalog"
 	"azurpromilia/combat"
 )
 
@@ -33,7 +32,7 @@ func phase51Rotation() combat.Request {
 }
 
 func TestPhase51GoldSpiritRotations(t *testing.T) {
-	registry := catalog.New()
+	registry := registryWithTargetDefense(950)
 	draw := rand.New(rand.NewSource(510))
 	used := make(map[string]bool)
 	// Independent, rounded estimates from docs/阶段5.1轮换.md, computed before simulation.

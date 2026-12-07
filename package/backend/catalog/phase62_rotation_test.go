@@ -6,7 +6,6 @@ import (
 	"math/rand"
 	"testing"
 
-	"azurpromilia/catalog"
 	"azurpromilia/combat"
 )
 
@@ -18,7 +17,7 @@ func TestPhase62KiboRotations(t *testing.T) {
 		"liuguangjinmiexingmiao", "zuanshanxi", "mokongqiu", "yinbawa", "jingjingying", "tuotuolong",
 	}
 	draw := rand.New(rand.NewSource(620)).Perm(len(pool))
-	registry := catalog.New()
+	registry := registryWithTargetDefense(950)
 	// Rounded, independent estimates from the phase 6.2 calculation in the maintenance guide.
 	for round, tc := range []struct {
 		kibos  [3]string

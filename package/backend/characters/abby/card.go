@@ -42,7 +42,7 @@ func (a *card) Plan(_ combat.Context, action combat.Action, step int) combat.Mov
 		return combat.Move{Name: "饿龙吐息", DurationMS: combat.Missing, Apply: func(c combat.Context) {
 			a.nextHeavy = 1
 			c.Hit("饿龙吐息", "water", c.Ratio("ultimate"))
-			a.consume(c, 1)
+			a.consume(c, 1, ultimateMarkBreak)
 			c.Buff(combat.Enemy, "饿龙吐息", "vulnerability", c.Ratio("vulnerability"), vulnerabilityMS)
 		}}
 	}
@@ -62,17 +62,17 @@ func (a *card) heavy() combat.Move {
 			c.Hit(name, "water", c.Ratio("heavyTwo"))
 			c.GainEnergy(heavyTwoEnergy)
 		case 3:
-			for _, key := range []string{"heavyThreeStart", "heavyThreeMiddle", "heavyThreeEnd"} {
-				c.Hit(name, "water", c.Ratio(key))
-			}
+			c.HitGroup(name, "water", c.Ratio("heavyThreeStart")/10, 10)
+			c.HitGroup(name, "water", c.Ratio("heavyThreeMiddle")/6, 6)
+			c.HitGroup(name, "water", c.Ratio("heavyThreeEnd")/4, 4)
 			c.GainEnergy(heavyThreeEnergy)
-			a.consume(c, 2)
+			a.consume(c, 2, heavyMarkBreak)
 		}
 		c.Buff(combat.Enemy, "灵龙之息", "breakVulnerability", breakBonus, breakBuffMS)
 	}}
 }
 
-func (a *card) consume(c combat.Context, minMarks int) {
+func (a *card) consume(c combat.Context, minMarks int, extraBreak float64) {
 	// 优先消耗较多的一种；同量优先水。第三型必须有两枚同色印记，Q 可消耗一枚。
 	element := "water"
 	if min(2, c.Marks("wood")) > min(2, c.Marks("water")) {
@@ -82,8 +82,9 @@ func (a *card) consume(c combat.Context, minMarks int) {
 		return
 	}
 	count := c.ConsumeMarks(element, 2)
-	c.Overload("印记超限", element, float64(count)*overloadPerMark)
 	public.Pursuit(c, count)
+	// 消耗多印仍为一次引爆，将终结命中的强化破韧差额计入此次结算。
+	c.OverloadWithBreak("印记超限", element, float64(count)*overloadPerMark, extraBreak)
 }
 
 func (a *card) OnEvent(_ combat.Context, e combat.Event) {

@@ -31,7 +31,7 @@ func TestPhase42SymphoriaTeraraMittyDamage(t *testing.T) {
 			for _, action := range tc.actions {
 				req.Actions = append(req.Actions, combat.Input{Action: action})
 			}
-			result, err := catalog.New().Simulate(req)
+			result, err := registryWithTargetDefense(950).Simulate(req)
 			if err != nil {
 				t.Fatal(err)
 			}

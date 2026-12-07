@@ -31,18 +31,46 @@ func TestPhase51SurgingWavesExpectedStacksAndIndividualExpiry(t *testing.T) {
 }
 
 func TestPhase51DemolitionKingNeedsActualStanceBreak(t *testing.T) {
+	r := catalog.New()
 	moves := spiritProbe{
-		combat.Light: func(c combat.Context) { c.Hit("命中木桩", "earth", 100) },
-		combat.Skill: func(c combat.Context) { c.AddMarks("earth", 3); c.ConsumeMarks("earth", 3) },
-		combat.Heavy: func(c combat.Context) { c.Record("stanceBroken", "测试破架事件", 1) },
+		combat.Light: func(c combat.Context) {
+			c.Buff(c.Owner(), "测试破韧值", "breakPower", 100000, combat.Permanent)
+			c.Hit("重创架势", "earth", 1)
+		},
 	}
-	result := simulateSpirit(t, "demolitionking", moves, combat.Light, combat.Skill, combat.Light)
-	checkSpiritEvents(t, result, "buff", "破坏大王", nil, nil)
-	result = simulateSpirit(t, "demolitionking", moves, combat.Heavy)
-	if len(result.Buffs) != 1 || result.Buffs[0] != (combat.BuffState{
-		Target: combat.Team, ID: "破坏大王", Stat: "attackPct", Amount: .15, EndMS: 25000,
-	}) {
-		t.Fatalf("unexpected stance break buff: %+v", result.Buffs)
+	team := []combat.Build{
+		addSpiritProbe(r, "carrier", "破坏", "demolitionking", moves),
+		addSpiritProbe(r, "ally", "破坏", "", moves),
+	}
+	for _, tc := range []struct {
+		mode string
+		slot int
+		want bool
+	}{
+		{"finite", 0, true},
+		{"finite", 1, false},
+		{"infinite", 0, false},
+		{"broken", 0, false},
+	} {
+		result, err := r.Simulate(combat.Request{
+			Team: team, Actions: []combat.Input{{Action: combat.Switch, Slot: &tc.slot}, {Action: combat.Light}},
+			Target: combat.TargetOptions{Level: 1, ToughnessMode: tc.mode},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, b := range result.Buffs {
+			if b.ID == "破坏大王" {
+				found = true
+				if b.Target != combat.Team || b.Stat != "attackPct" || b.Amount != .15 || b.EndMS != 25000 {
+					t.Errorf("unexpected stance break buff: %+v", b)
+				}
+			}
+		}
+		if found != tc.want {
+			t.Errorf("%s target, attacker %d: 破坏大王 active = %t, want %t", tc.mode, tc.slot, found, tc.want)
+		}
 	}
 }
 

@@ -35,7 +35,7 @@ var lightEnergy = [lightSteps]float64{2 * .37, 2 * .4799, 10 * .2899}
 
 var definition = combat.Definition{
 	ID: "luruka", Name: "璐璐卡", Role: "赋予", Element: "water", SecondaryElement: "ice",
-	Levels: map[int]combat.Stats{
+	Levels: public.WithBreakPower(375, map[int]combat.Stats{
 		1:   public.Stats(51, 267, 3, 7),
 		10:  public.Stats(88, 459, 12, 17),
 		20:  public.Stats(130, 676, 22, 29),
@@ -47,6 +47,19 @@ var definition = combat.Definition{
 		80:  public.Stats(574, 3015, 124, 166),
 		90:  public.Stats(667, 3508, 144, 201),
 		100: public.Stats(750, 3947, 165, 237),
+	}),
+	// 公测 3217420 单段破韧倍率按本卡实际命中数合计。
+	BreakRatios: map[string]float64{
+		"涟漪之舞·第1段":  2 * .0916,
+		"涟漪之舞·第2段":  2 * .1208,
+		"涟漪之舞·第3段":  10 * .0725,
+		"涟漪之舞·三阶蓄力": .1898,
+		"智慧之灵":      0,
+		"勇气之灵·降临":   0,
+		"勇气之灵·啃咬":   0,
+		"勇气之灵·撕裂":   0,
+		"勇气之灵·冰锥":   0,
+		"万灵的誓约":     1.9416,
 	},
 	Skills: map[string][]float64{
 		"light":       {1.42, 1.56, 1.7, 1.85, 1.99, 2.13, 2.27, 2.41, 2.56, 2.7, 2.84, 2.98},

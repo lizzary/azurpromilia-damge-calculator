@@ -52,7 +52,8 @@ func (p *card) Plan(_ combat.Context, action combat.Action, step int) combat.Mov
 			c.Hit(m.Name, "fire", heavyHits[stage]*c.Ratio(key))
 			c.GainEnergy(heavyEnergy[stage])
 			if c.HasBuff(combat.Enemy, "焰火") {
-				c.Hit("焰火·引爆", "fire", fireworkHits*c.Ratio("firework"))
+				detonation := [...]string{"焰火·一段引爆", "焰火·二段引爆"}[stage]
+				c.Hit(detonation, "fire", fireworkHits*c.Ratio("firework"))
 				c.GainEnergy(fireworkEnergy[stage])
 				p.glow(c, 1)
 				p.fireBonus.Grant(c, "来点好玩的！", "fireDamage", talentFireBonus, buffMS)
