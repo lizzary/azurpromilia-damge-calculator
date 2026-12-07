@@ -187,7 +187,7 @@ func (s *simulation) perform(ctx frame, m Move) {
 	}
 	s.team[ctx.owner].ready[ctx.action] = ctx.cooldownClock() + m.CooldownMS
 	m.Apply(effect)
-	s.emit(Event{Kind: "action", Slot: ctx.owner, Action: ctx.action, DamageAction: m.DamageAction, Name: m.Name})
+	s.emit(Event{Kind: "action", Slot: ctx.owner, Action: ctx.action, DamageAction: m.DamageAction, Name: m.Name, Healing: m.Healing})
 }
 func (s *simulation) automatic(slot int, kind Action) {
 	ctx, m, status := s.plan(slot, kind)

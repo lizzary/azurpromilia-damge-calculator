@@ -32,9 +32,15 @@ func (c frame) damage(name, element, stat string, ratio float64, overload bool) 
 		level := math.Pow(0.96, float64(max(0, c.target.Level-c.Level())))
 		strength := c.SourceStat("strength")
 		amount *= g / (g + defense) * level * (1 + strength/4000)
-		amount *= 1 + c.bonus(targetOfBuffs, element+"Damage") + c.bonus(targetOfBuffs, "allElementDamage") +
-			c.bonus(Enemy, element+"Vulnerability") + c.bonus(Enemy, "allElementVulnerability")
+		elementBonus := c.bonus(targetOfBuffs, element+"Damage") + c.bonus(targetOfBuffs, "allElementDamage")
 		bonus := c.bonus(targetOfBuffs, "damage") + c.bonus(Enemy, "vulnerability")
+		if c.partner() != nil {
+			bonus += c.bonus(c.owner, "kiboDamage")
+			if element == "fire" {
+				elementBonus += c.bonus(c.owner, "kiboFireDamage")
+			}
+		}
+		amount *= 1 + elementBonus + c.bonus(Enemy, element+"Vulnerability") + c.bonus(Enemy, "allElementVulnerability")
 		if overload {
 			kind = "overload"
 			bonus += c.bonus(targetOfBuffs, "overloadDamage")

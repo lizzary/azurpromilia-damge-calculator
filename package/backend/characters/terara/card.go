@@ -25,12 +25,13 @@ func (card) Plan(c combat.Context, action combat.Action, step int) combat.Move {
 	case combat.Heavy:
 		if c.HasBuff(c.Owner(), "炽腾") {
 			m.Name = "狼行焰影·派生重击"
+			m.Healing = true
 			m.Apply = func(c combat.Context) {
 				c.RemoveBuff(c.Owner(), "炽腾")
 				// 默认持续长按打满：十二次 20%，收招三次 20% 和一次 60%。
 				c.Hit(m.Name, "fire", c.Ratio("chargedHeavy"))
 				c.GainEnergy(chargedEnergy)
-				c.Record("heal", "狼行焰影·自疗", c.SourceStat("attack")*healPerHit*chargedHits)
+				c.Heal(c.Owner(), "狼行焰影·自疗", c.SourceStat("attack")*healPerHit*chargedHits)
 				consume(c, "fire", 1)
 			}
 		} else {

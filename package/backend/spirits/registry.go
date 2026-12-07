@@ -6,26 +6,57 @@ import (
 	"azurpromilia/spirits/accumulation"
 	"azurpromilia/spirits/arrowedge"
 	"azurpromilia/spirits/bluesky"
+	"azurpromilia/spirits/calmday"
+	"azurpromilia/spirits/carefulbudget"
 	"azurpromilia/spirits/catchsparkle"
 	"azurpromilia/spirits/chargetime"
 	"azurpromilia/spirits/cleanup"
+	"azurpromilia/spirits/climbingcub"
+	"azurpromilia/spirits/companionship"
 	"azurpromilia/spirits/demolitionking"
+	"azurpromilia/spirits/desserttime"
 	"azurpromilia/spirits/dreampledge"
+	"azurpromilia/spirits/dulutraining"
+	"azurpromilia/spirits/edible"
+	"azurpromilia/spirits/eveningmemory"
 	"azurpromilia/spirits/farmingtime"
+	"azurpromilia/spirits/flighttest"
 	"azurpromilia/spirits/flowerdance"
 	"azurpromilia/spirits/forestball"
 	"azurpromilia/spirits/fullswing"
 	"azurpromilia/spirits/futurestar"
+	"azurpromilia/spirits/herbharvest"
+	"azurpromilia/spirits/homecoming"
+	"azurpromilia/spirits/huntingstance"
 	"azurpromilia/spirits/impatience"
+	"azurpromilia/spirits/juicestone"
 	"azurpromilia/spirits/kitchensecret"
+	"azurpromilia/spirits/kungfu"
+	"azurpromilia/spirits/maidrest"
 	"azurpromilia/spirits/moonritual"
+	"azurpromilia/spirits/morefirepower"
 	"azurpromilia/spirits/nightlonging"
 	"azurpromilia/spirits/nightowl"
 	"azurpromilia/spirits/onslaughtduel"
+	"azurpromilia/spirits/painless"
+	"azurpromilia/spirits/paperwishes"
+	"azurpromilia/spirits/peachletter"
+	"azurpromilia/spirits/prankprelude"
 	"azurpromilia/spirits/rebirth"
+	"azurpromilia/spirits/runawayflight"
+	"azurpromilia/spirits/secretwatch"
+	"azurpromilia/spirits/sleepbaby"
+	"azurpromilia/spirits/spearoath"
 	"azurpromilia/spirits/spiritcall"
+	"azurpromilia/spirits/starseed"
+	"azurpromilia/spirits/starwill"
 	"azurpromilia/spirits/surgingwaves"
 	"azurpromilia/spirits/training"
+	"azurpromilia/spirits/tugofwar"
+	"azurpromilia/spirits/waitfordinner"
+	"azurpromilia/spirits/whogoesthere"
+	"azurpromilia/spirits/windwish"
+	"azurpromilia/spirits/wovenwarmth"
 )
 
 func Cards() map[string]combat.Accessory {
@@ -34,26 +65,57 @@ func Cards() map[string]combat.Accessory {
 		accumulation.Spirit,
 		arrowedge.Spirit,
 		bluesky.Spirit,
+		calmday.Spirit,
+		carefulbudget.Spirit,
 		catchsparkle.Spirit,
 		chargetime.Spirit,
 		cleanup.Spirit,
+		climbingcub.Spirit,
+		companionship.Spirit,
 		demolitionking.Spirit,
+		desserttime.Spirit,
 		dreampledge.Spirit,
+		dulutraining.Spirit,
+		edible.Spirit,
+		eveningmemory.Spirit,
 		farmingtime.Spirit,
+		flighttest.Spirit,
 		flowerdance.Spirit,
 		forestball.Spirit,
 		fullswing.Spirit,
 		futurestar.Spirit,
+		herbharvest.Spirit,
+		homecoming.Spirit,
+		huntingstance.Spirit,
 		impatience.Spirit,
+		juicestone.Spirit,
 		kitchensecret.Spirit,
+		kungfu.Spirit,
+		maidrest.Spirit,
 		moonritual.Spirit,
+		morefirepower.Spirit,
 		nightlonging.Spirit,
 		nightowl.Spirit,
 		onslaughtduel.Spirit,
+		painless.Spirit,
+		paperwishes.Spirit,
+		peachletter.Spirit,
+		prankprelude.Spirit,
 		rebirth.Spirit,
+		runawayflight.Spirit,
+		secretwatch.Spirit,
+		sleepbaby.Spirit,
+		spearoath.Spirit,
 		spiritcall.Spirit,
+		starseed.Spirit,
+		starwill.Spirit,
 		surgingwaves.Spirit,
 		training.Spirit,
+		tugofwar.Spirit,
+		waitfordinner.Spirit,
+		whogoesthere.Spirit,
+		windwish.Spirit,
+		wovenwarmth.Spirit,
 	} {
 		cards[spirit.Definition.ID] = spirit
 	}

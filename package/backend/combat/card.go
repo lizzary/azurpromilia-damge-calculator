@@ -17,6 +17,7 @@ type Stats struct {
 	HP         float64 `json:"hp"`
 	HPPct      float64 `json:"hpPct,omitempty"`
 	Defense    float64 `json:"defense"`
+	DefensePct float64 `json:"defensePct,omitempty"`
 	BreakPower float64 `json:"breakPower,omitempty"`
 	Strength   float64 `json:"strength"`
 	CritRate   float64 `json:"critRate"`
@@ -66,6 +67,7 @@ type Move struct {
 	Name          string
 	DamageAction  Action // optional effective attack type for a derived attack
 	PreserveCombo bool   // the move leaves the preceding light/heavy input sequence intact
+	Healing       bool   // the move itself provides healing, including delayed ticks
 	DurationMS    int    // Missing defaults to 500 ms for an effective light attack, otherwise 1000 ms. Exit and Enter are fixed at 0 and 1000 ms.
 	CooldownMS    int
 	Apply         func(Context)
@@ -96,6 +98,7 @@ type Context interface {
 	Owner() int
 	Active() int
 	TeamSize() int
+	HasKibo() bool // whether the owner's build has a Kibo partner
 	Element(slot int) string
 	HasElement(slot int, element string) bool // matches either affinity
 	Level() int
@@ -107,6 +110,7 @@ type Context interface {
 	BaseStat(slot int, key string) float64 // character and gear's flat panel before percentage modifiers and buffs
 	Stat(slot int, key string) float64     // attack, defense, hp, strength, critRate, critDamage
 	Buff(target int, id, stat string, amount float64, durationMS int)
+	StackBuff(target int, id, stat string, perStack float64, maxStacks, durationMS int)
 	RemoveBuff(target int, id string)
 	HasBuff(target int, id string) bool
 	Marks(element string) int
@@ -120,6 +124,7 @@ type Context interface {
 	Overload(name, element string, ratio float64)
 	After(delayMS int, apply func(Context))
 	Record(kind, name string, value float64)
+	Heal(target int, name string, amount float64) // Team means the same base amount for each member
 }
 
 // Team and Enemy are valid buff targets. Slot numbers inside the simulation start at zero.
@@ -134,6 +139,8 @@ type Event struct {
 	DamageAction Action  `json:"damageAction,omitempty"`
 	Name         string  `json:"name,omitempty"`
 	Element      string  `json:"element,omitempty"`
+	Stat         string  `json:"stat,omitempty"`    // affected attribute for a buff
+	Healing      bool    `json:"healing,omitempty"` // completed move with a healing effect
 	Value        float64 `json:"value,omitempty"`
 	// CritChance is the probability used for this ordinary hit's expected damage.
 	CritChance float64 `json:"critChance,omitempty"`

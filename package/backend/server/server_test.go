@@ -57,7 +57,15 @@ func TestBuiltInSpiritCatalogAndSelections(t *testing.T) {
 			}
 		}
 	}
-	if !slices.Equal(goldIDs, gold) || !slices.Equal(purpleIDs, []string{"farmingtime", "futurestar"}) {
+	purple := []string{
+		"calmday", "carefulbudget", "climbingcub", "companionship", "desserttime", "dulutraining",
+		"edible", "eveningmemory", "farmingtime", "flighttest", "futurestar", "herbharvest",
+		"homecoming", "huntingstance", "juicestone", "kungfu", "maidrest", "morefirepower",
+		"painless", "paperwishes", "peachletter", "prankprelude", "runawayflight", "secretwatch",
+		"sleepbaby", "spearoath", "starseed", "starwill", "tugofwar", "waitfordinner",
+		"whogoesthere", "windwish", "wovenwarmth",
+	}
+	if !slices.Equal(goldIDs, gold) || !slices.Equal(purpleIDs, purple) {
 		t.Fatalf("unexpected spirit IDs: gold %v, purple %v", goldIDs, purpleIDs)
 	}
 	for _, tc := range []struct {
@@ -69,6 +77,8 @@ func TestBuiltInSpiritCatalogAndSelections(t *testing.T) {
 		{`{"id":"cleanup","level":5}`, 422},
 		{`{"id":"futurestar","level":100,"tuning":0}`, 200},
 		{`{"id":"farmingtime","level":17}`, 422},
+		{`{"id":"peachletter","level":100}`, 200},
+		{`{"id":"peachletter","tuning":1}`, 422},
 		{`{"id":"flowerdance","tuning":1}`, 422},
 	} {
 		req := httptest.NewRequest("POST", "/api/simulate", strings.NewReader(

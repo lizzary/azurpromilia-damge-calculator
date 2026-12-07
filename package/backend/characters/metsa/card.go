@@ -16,7 +16,7 @@ func (m *card) Plan(_ combat.Context, action combat.Action, step int) combat.Mov
 	case combat.Light:
 		stage := (step-1)%lightSteps + 1
 		name := fmt.Sprintf("轻语·第%d段", stage)
-		return combat.Move{Name: name, DurationMS: combat.Missing, Apply: func(c combat.Context) {
+		return combat.Move{Name: name, Healing: stage == 3, DurationMS: combat.Missing, Apply: func(c combat.Context) {
 			// 原表的普攻接触次数不完整，按公示总倍率均分为四段。
 			c.Hit(name, "wood", c.Ratio("light")/lightSteps)
 			c.GainEnergy(combat.Value(lightEnergy, confirmedLightEnergy[stage-1]))
@@ -41,10 +41,10 @@ func (m *card) Plan(_ combat.Context, action combat.Action, step int) combat.Mov
 			m.pickup(c, 0, 4)
 		}}
 	case combat.Ultimate:
-		return combat.Move{Name: "森之祈愿", DurationMS: combat.Missing, Apply: m.ultimate}
+		return combat.Move{Name: "森之祈愿", Healing: true, DurationMS: combat.Missing, Apply: m.ultimate}
 	case combat.Exit:
-		return combat.Move{Name: "林隙留影", CooldownMS: exitCooldownMS, Apply: func(c combat.Context) {
-			c.Record("heal", "林隙留影", 4*c.Ratio("exit")*c.Stat(c.Owner(), "hp"))
+		return combat.Move{Name: "林隙留影", Healing: true, CooldownMS: exitCooldownMS, Apply: func(c combat.Context) {
+			c.Heal(combat.Team, "林隙留影", 4*c.Ratio("exit")*c.Stat(c.Owner(), "hp"))
 		}}
 	}
 	return combat.Move{}
@@ -63,7 +63,7 @@ func woodAndWind(c combat.Context, name string, value float64) {
 func (m *card) pickup(c combat.Context, butterfly, timber int) {
 	// 无拾取操作，默认在命中处立即拾完；木桩不造成失血，治疗事件表示每名成员的理论治疗量。
 	if butterfly > 0 {
-		c.Record("heal", "蝶生之种", butterflyHealRatio*float64(butterfly)*c.Stat(c.Owner(), "hp"))
+		c.Heal(combat.Team, "蝶生之种", butterflyHealRatio*float64(butterfly)*c.Stat(c.Owner(), "hp"))
 	}
 	if timber > 0 {
 		for slot := 0; slot < c.TeamSize(); slot++ {
@@ -80,7 +80,7 @@ func (m *card) pickup(c combat.Context, butterfly, timber int) {
 
 func (m *card) ultimate(c combat.Context) {
 	c.Hit("森之祈愿", "wood", c.Ratio("ultimate"))
-	c.Record("heal", "森之祈愿", 5*c.Ratio("ultimateHeal")*c.Stat(c.Owner(), "hp"))
+	c.Heal(combat.Team, "森之祈愿", 5*c.Ratio("ultimateHeal")*c.Stat(c.Owner(), "hp"))
 	// 先检查轴上已有的印记。两种都有或均无时优先主属性；本次新增印记也可支付。
 	element := "wood"
 	if c.Marks("wood") == 0 && c.Marks("wind") > 0 {

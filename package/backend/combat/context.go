@@ -23,6 +23,7 @@ func (c frame) cooldownClock() int {
 func (c frame) Owner() int              { return c.owner }
 func (c frame) Active() int             { return c.active }
 func (c frame) TeamSize() int           { return len(c.team) }
+func (c frame) HasKibo() bool           { return c.team[c.owner].build.Kibo != nil }
 func (c frame) Element(slot int) string { return c.team[slot].def.Element }
 func (c frame) HasElement(slot int, element string) bool {
 	d := c.team[slot].def
@@ -93,6 +94,30 @@ func (c frame) Record(kind, name string, value float64) {
 	c.emit(Event{Kind: kind, Name: name, Slot: c.owner, Action: c.action, Value: value})
 }
 
+func (c frame) Heal(target int, name string, amount float64) {
+	emit := func(slot int, value float64) {
+		c.emit(Event{Kind: "heal", Name: name, Slot: c.owner, Target: &slot, Action: c.action, Value: value})
+	}
+	if target != Team {
+		emit(target, amount*(1+c.bonus(target, "healingReceived")))
+		return
+	}
+	// Keep a single team event when every member receives the same heal.
+	// Snapshot before listeners react to any individual recipient.
+	var values [3]float64
+	for slot := range c.team {
+		values[slot] = amount * (1 + c.bonus(slot, "healingReceived"))
+	}
+	recipients := values[:len(c.team)]
+	if slices.Min(recipients) == slices.Max(recipients) {
+		emit(Team, values[0])
+		return
+	}
+	for slot, value := range recipients {
+		emit(slot, value)
+	}
+}
+
 type BuffState struct {
 	Target int     `json:"target"`
 	ID     string  `json:"id"`
@@ -106,6 +131,18 @@ const Permanent = -2
 
 func (b BuffState) activeAt(ms int) bool { return b.EndMS == Permanent || b.EndMS > ms }
 
+// StackBuff adds a layer to a shared, refreshable effect on the given target.
+func (c frame) StackBuff(target int, id, stat string, perStack float64, maxStacks, durationMS int) {
+	amount := perStack
+	for _, b := range c.buffs {
+		if b.Target == target && b.ID == id && b.Stat == stat && b.activeAt(c.now) {
+			amount = min(b.Amount+perStack, float64(maxStacks)*perStack)
+			break
+		}
+	}
+	c.Buff(target, id, stat, amount, durationMS)
+}
+
 func (c frame) Buff(target int, id, stat string, amount float64, duration int) {
 	b := &BuffState{target, id, stat, amount, c.now + duration}
 	if duration == Permanent {
@@ -113,7 +150,7 @@ func (c frame) Buff(target int, id, stat string, amount float64, duration int) {
 	}
 	c.buffs = slices.DeleteFunc(c.buffs, func(old *BuffState) bool { return old.Target == target && old.ID == id && old.Stat == stat })
 	c.buffs = append(c.buffs, b)
-	c.emit(Event{Kind: "buff", Slot: c.owner, Action: c.action, Name: id, Value: amount, Target: &target, DurationMS: duration})
+	c.emit(Event{Kind: "buff", Slot: c.owner, Action: c.action, Name: id, Stat: stat, Value: amount, Target: &target, DurationMS: duration})
 	if duration == Permanent {
 		return
 	}
@@ -185,6 +222,8 @@ func panel(base Stats, key string, character bool) float64 {
 		n = Value(base.HPPct, 0)
 	case "defense":
 		n = Value(base.Defense, 0)
+	case "defensePct":
+		n = Value(base.DefensePct, 0)
 	case "strength":
 		n = Value(base.Strength, 0)
 	case "critRate":

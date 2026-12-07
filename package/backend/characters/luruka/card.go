@@ -40,10 +40,10 @@ func (l *card) Plan(ctx combat.Context, action combat.Action, step int) combat.M
 	case combat.Ultimate:
 		return combat.Move{Name: "万灵的誓约", DurationMS: combat.Missing, Apply: l.courage}
 	case combat.Exit:
-		return combat.Move{Name: "幽浪之声", CooldownMS: exitCooldownMS, Apply: func(c combat.Context) {
+		return combat.Move{Name: "幽浪之声", Healing: true, CooldownMS: exitCooldownMS, Apply: func(c combat.Context) {
 			for tick := 1; tick <= vigorTicks; tick++ {
 				c.After(tick*vigorTickMS, func(t combat.Context) {
-					t.Record("heal", "活力之灵", vigorHealRatio*t.Stat(t.Owner(), "hp"))
+					t.Heal(combat.Team, "活力之灵", vigorHealRatio*t.Stat(t.Owner(), "hp"))
 					bonus := min(prayerCritDamageCap, prayerCritDamage+bonusPerHPStep*math.Floor(t.BaseStat(t.Owner(), "hp")/prayerHPStep))
 					t.Buff(combat.Team, "萨满的祈愿", "critDamage", bonus, buffMS)
 				})
