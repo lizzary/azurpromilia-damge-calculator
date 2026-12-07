@@ -80,7 +80,7 @@ func TestCatalog(t *testing.T) {
 	}
 }
 
-func TestPhase41CharactersInHTTPCatalog(t *testing.T) {
+func TestPhase4CharactersInHTTPCatalog(t *testing.T) {
 	w := httptest.NewRecorder()
 	New(catalog.New(), nil).ServeHTTP(w, httptest.NewRequest("GET", "/api/catalog", nil))
 	var catalog catalogView
@@ -91,6 +91,9 @@ func TestPhase41CharactersInHTTPCatalog(t *testing.T) {
 		"peipei": "佩佩", "lanxiangzi": "兰香子", "ruby": "红宝石",
 		"metsa": "米砂", "abby": "阿比", "luruka": "璐璐卡",
 		"morwyn": "末音", "shalle": "夏儿", "faridah": "法兰塔",
+		"cathbelle": "姬瑟贝露", "hanyouyou": "寒悠悠", "pengpeng": "芃芃",
+		"symphoria": "西芙莉雅", "terara": "忒拉拉", "mitty": "米蒂",
+		"kataru": "卡塔露", "anais": "艾妮丝", "starborn": "星临者", "nono": "诺诺",
 	}
 	for _, card := range catalog.Characters {
 		name, ok := want[card.ID]

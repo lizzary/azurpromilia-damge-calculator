@@ -87,6 +87,10 @@ type Listener interface{ OnEvent(Context, Event) }
 
 type Context interface {
 	Now() int
+	// SkillClock advances with combat time and reductions of the owner's E cooldown.
+	// Use it for E recharge deadlines only. Buff and follow-up windows use Now.
+	SkillClock() int
+	ReduceSkillCooldown(slot, milliseconds int)
 	Owner() int
 	Active() int
 	TeamSize() int
@@ -107,6 +111,9 @@ type Context interface {
 	AddMarks(element string, count int)
 	ConsumeMarks(element string, count int) int
 	Hit(name, element string, ratio float64) // normal attack scaling; inherits action kind
+	HitWithStat(name, element, stat string, ratio float64)
+	// HitAs classifies an independent attack, such as a summon's normal attack.
+	HitAs(action Action, name, element string, ratio float64)
 	Overload(name, element string, ratio float64)
 	After(delayMS int, apply func(Context))
 	Record(kind, name string, value float64)

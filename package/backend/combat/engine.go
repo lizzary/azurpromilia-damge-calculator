@@ -146,7 +146,7 @@ func (s *simulation) plan(slot int, kind Action) (frame, Move, Availability) {
 		m.DurationMS, m.CooldownMS = 0, 0
 		return ctx, m, Availability{Ready: true}
 	}
-	if left := a.ready[kind] - s.now; left > 0 {
+	if left := a.ready[kind] - ctx.cooldownClock(); left > 0 {
 		return ctx, Move{}, Availability{RemainingMS: left}
 	}
 	if kind == Ultimate {
@@ -185,7 +185,7 @@ func (s *simulation) perform(ctx frame, m Move) {
 		a := s.team[ctx.owner]
 		a.energy = max(0, a.energy-a.def.Parameters["ultimateEnergy"])
 	}
-	s.team[ctx.owner].ready[ctx.action] = s.now + m.CooldownMS
+	s.team[ctx.owner].ready[ctx.action] = ctx.cooldownClock() + m.CooldownMS
 	m.Apply(effect)
 	s.emit(Event{Kind: "action", Slot: ctx.owner, Action: ctx.action, DamageAction: m.DamageAction, Name: m.Name})
 }

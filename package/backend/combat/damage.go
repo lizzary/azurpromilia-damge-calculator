@@ -3,18 +3,27 @@ package combat
 import "math"
 
 func (c frame) Hit(name, element string, ratio float64) {
-	c.damage(name, element, ratio, false)
+	c.HitWithStat(name, element, "attack", ratio)
+}
+func (c frame) HitAs(action Action, name, element string, ratio float64) {
+	c.action = action
+	c.Hit(name, element, ratio)
+}
+func (c frame) HitWithStat(name, element, stat string, ratio float64) {
+	c.damage(name, element, stat, ratio, false)
 	if element != "true" && ratio > 0 {
 		c.triggerLightMarks()
 	}
 }
-func (c frame) Overload(name, element string, ratio float64) { c.damage(name, element, ratio, true) }
-func (c frame) damage(name, element string, ratio float64, overload bool) {
+func (c frame) Overload(name, element string, ratio float64) {
+	c.damage(name, element, "attack", ratio, true)
+}
+func (c frame) damage(name, element, stat string, ratio float64, overload bool) {
 	targetOfBuffs := c.owner
 	if c.partner() != nil {
 		targetOfBuffs = Team
 	}
-	amount := max(0, ratio) * c.SourceStat("attack")
+	amount := max(0, ratio) * c.SourceStat(stat)
 	kind := "damage"
 	if element != "true" {
 		g := float64(500 + 5*c.Level())

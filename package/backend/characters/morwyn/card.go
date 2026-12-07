@@ -64,11 +64,11 @@ func (m *card) Plan(c combat.Context, action combat.Action, _ int) combat.Move {
 			c.GainEnergy(energy)
 		}}
 	case combat.Skill:
-		if wait := m.charges.ReadyIn(c.Now()); wait > 0 {
+		if wait := m.charges.ReadyIn(c.SkillClock()); wait > 0 {
 			return combat.Move{CooldownMS: wait}
 		}
 		return combat.Move{Name: "涌雷动之跃", DurationMS: combat.Missing, Apply: func(c combat.Context) {
-			m.charges.Spend(c.Now(), skillCooldownMS)
+			m.charges.Spend(c.SkillClock(), skillCooldownMS)
 			m.follow = combat.Skill
 			c.Hit("涌雷动之跃", "thunder", c.Ratio("skill"))
 			c.GainEnergy(skillEnergy)

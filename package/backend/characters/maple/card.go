@@ -78,11 +78,11 @@ func (m *card) echo(ctx combat.Context) combat.Move {
 			m.talent(c)
 		}}
 	}
-	if left := m.echoReady - ctx.Now(); left > 0 {
+	if left := m.echoReady - ctx.SkillClock(); left > 0 {
 		return combat.Move{CooldownMS: left}
 	}
 	return combat.Move{Name: "闪亮旋风·一段", DurationMS: combat.Missing, Apply: func(c combat.Context) {
-		m.echoReady = c.Now() + echoCooldownMS
+		m.echoReady = c.SkillClock() + echoCooldownMS
 		if c.HasBuff(c.Owner(), rush) {
 			m.followUntil = c.Now() + echoWindowMS
 		}

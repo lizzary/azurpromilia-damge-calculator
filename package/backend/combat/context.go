@@ -9,7 +9,17 @@ type frame struct {
 	action      Action
 }
 
-func (c frame) Now() int                { return c.now }
+func (c frame) Now() int        { return c.now }
+func (c frame) SkillClock() int { return c.now + c.team[c.owner].skillReductionMS }
+func (c frame) ReduceSkillCooldown(slot, milliseconds int) {
+	c.team[slot].skillReductionMS += max(0, milliseconds)
+}
+func (c frame) cooldownClock() int {
+	if c.action == Skill {
+		return c.SkillClock()
+	}
+	return c.now
+}
 func (c frame) Owner() int              { return c.owner }
 func (c frame) Active() int             { return c.active }
 func (c frame) TeamSize() int           { return len(c.team) }

@@ -83,12 +83,13 @@ type equipped struct {
 	level    int
 }
 type actor struct {
-	build     Build
-	def       Definition
-	card      Card
-	equipment []equipped
-	ready     map[Action]int
-	energy    float64
+	build            Build
+	def              Definition
+	card             Card
+	equipment        []equipped
+	ready            map[Action]int
+	skillReductionMS int
+	energy           float64
 }
 
 func allowed(options []int, n int) bool {

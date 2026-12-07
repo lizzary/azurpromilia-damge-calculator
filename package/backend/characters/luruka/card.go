@@ -33,7 +33,7 @@ func (l *card) Plan(ctx combat.Context, action combat.Action, step int) combat.M
 		}
 		return combat.Move{Name: "涟漪之舞·三阶蓄力", DurationMS: duration, Apply: l.heavy}
 	case combat.Skill:
-		if left := l.charges.ReadyIn(ctx.Now()); left > 0 {
+		if left := l.charges.ReadyIn(ctx.SkillClock()); left > 0 {
 			return combat.Move{CooldownMS: left}
 		}
 		return combat.Move{Name: "洑流之源", DurationMS: combat.Missing, Apply: l.wisdom}
@@ -70,7 +70,7 @@ func (l *card) heavy(c combat.Context) {
 }
 
 func (l *card) wisdom(c combat.Context) {
-	l.charges.Spend(c.Now(), skillCooldownMS)
+	l.charges.Spend(c.SkillClock(), skillCooldownMS)
 	l.fastHeavy = true
 	bonus := min(wisdomCritCap, wisdomCrit+bonusPerHPStep*math.Floor(c.BaseStat(c.Owner(), "hp")/wisdomHPStep))
 	c.Buff(combat.Team, "智慧之灵", "critRate", bonus, buffMS)
