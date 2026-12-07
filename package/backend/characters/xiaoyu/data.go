@@ -41,7 +41,7 @@ func stats(attack, hp, defense, strength float64) combat.Stats {
 var Character = combat.Character{
 	New: func(combat.Build) combat.Card { return &card{} },
 	Definition: combat.Definition{
-		ID: "xiaoyu", Name: "涂山小玉", Element: "wind", SecondaryElement: "light",
+		ID: "xiaoyu", Name: "涂山小玉", Role: "猛攻", Element: "wind", SecondaryElement: "light",
 		Levels: map[int]combat.Stats{
 			1: stats(54, 254, 3, 13), 10: stats(94, 436, 12, 34),
 			20: stats(138, 643, 22, 58), 30: stats(192, 902, 33, 81),

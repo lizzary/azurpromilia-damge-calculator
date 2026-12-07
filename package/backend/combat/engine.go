@@ -105,6 +105,9 @@ func (s *simulation) eachCard(kind Action, fn func(frame, Card)) {
 	for slot, a := range s.team {
 		fn(frame{s, slot, -1, kind}, a.card)
 		for i, gear := range a.equipment {
+			if gear.category == Spirits && gear.def.Role != "" && gear.def.Role != a.def.Role {
+				continue
+			}
 			fn(frame{s, slot, i, kind}, gear.card)
 		}
 	}
@@ -178,7 +181,7 @@ func (s *simulation) perform(ctx frame, m Move) {
 		effect.action = m.DamageAction
 	}
 	m.Apply(effect)
-	s.emit(Event{Kind: "action", Slot: ctx.owner, Action: ctx.action, Name: m.Name})
+	s.emit(Event{Kind: "action", Slot: ctx.owner, Action: ctx.action, DamageAction: m.DamageAction, Name: m.Name})
 }
 func (s *simulation) automatic(slot int, kind Action) {
 	ctx, m, status := s.plan(slot, kind)

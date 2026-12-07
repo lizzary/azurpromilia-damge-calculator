@@ -118,6 +118,9 @@ func (r Registry) load(b Build) (*actor, error) {
 		if cat == Items && selection.Level == 0 {
 			selection.Level = 15
 		}
+		if cat == Spirits && selection.Level == 0 {
+			selection.Level = 1
+		}
 		if cat == Items && selection.Level != 15 {
 			return fmt.Errorf("equipment must be enhanced to +15")
 		}

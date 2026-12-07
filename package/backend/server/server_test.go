@@ -9,6 +9,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"azurpromilia/catalog"
 	"azurpromilia/characters/lily"
 	"azurpromilia/combat"
 )
@@ -17,6 +18,49 @@ func testHandler(files fs.FS) http.Handler {
 	r := combat.Registry{Characters: map[string]combat.Character{"lily": lily.Character},
 		Dummy: combat.Target{Name: "训练木桩", Level: 90, Defense: 950}}
 	return New(r, files)
+}
+
+func TestBuiltInSpiritCatalogAndSelections(t *testing.T) {
+	h := New(catalog.New(), nil)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/api/catalog", nil))
+	var view catalogView
+	if err := json.Unmarshal(w.Body.Bytes(), &view); err != nil {
+		t.Fatal(err)
+	}
+	if w.Code != 200 || len(view.Spirits) != 3 {
+		t.Fatalf("status %d, spirits %v", w.Code, view.Spirits)
+	}
+	for i, id := range []string{"farmingtime", "flowerdance", "futurestar"} {
+		entry := view.Spirits[i]
+		if entry.ID != id || entry.Rarity == "" || len(entry.Parameters) == 0 ||
+			len(entry.Tunings) != 1 || entry.Tunings[0] != 0 {
+			t.Fatalf("incomplete catalog entry: %+v", entry)
+		}
+		for _, level := range []int{1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100} {
+			if entry.Levels[level].HP <= 0 {
+				t.Errorf("%s missing level %d", id, level)
+			}
+		}
+	}
+	for _, tc := range []struct {
+		spirit string
+		status int
+	}{
+		{`{"id":"flowerdance"}`, 200},
+		{`{"id":"futurestar","level":100,"tuning":0}`, 200},
+		{`{"id":"farmingtime","level":17}`, 422},
+		{`{"id":"flowerdance","tuning":1}`, 422},
+	} {
+		req := httptest.NewRequest("POST", "/api/simulate", strings.NewReader(
+			`{"team":[{"id":"xiaoyu","spirit":`+tc.spirit+`}],"actions":[{"action":"skill"}]}`))
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != tc.status {
+			t.Errorf("spirit %s: got %d, want %d: %s", tc.spirit, w.Code, tc.status, w.Body.String())
+		}
+	}
 }
 
 func TestCatalog(t *testing.T) {

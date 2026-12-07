@@ -46,7 +46,7 @@ func base(attack, hp, defense, strength float64) combat.Stats {
 }
 
 var definition = combat.Definition{
-	ID: "maple", Name: "枫糖", Element: "light", SecondaryElement: "wood",
+	ID: "maple", Name: "枫糖", Role: "增幅", Element: "light", SecondaryElement: "wood",
 	Levels: map[int]combat.Stats{
 		1: base(50, 247, 3, 8), 10: base(86, 425, 12, 21), 20: base(126, 626, 22, 35),
 		30: base(176, 879, 32, 49), 40: base(226, 1133, 42, 70), 50: base(306, 1534, 60, 98),

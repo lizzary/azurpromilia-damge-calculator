@@ -14,6 +14,7 @@ func Value(n, fallback float64) float64 {
 type Stats struct {
 	Attack     float64 `json:"attack"`
 	HP         float64 `json:"hp"`
+	HPPct      float64 `json:"hpPct,omitempty"`
 	Defense    float64 `json:"defense"`
 	Strength   float64 `json:"strength"`
 	CritRate   float64 `json:"critRate"`
@@ -21,8 +22,10 @@ type Stats struct {
 }
 
 type Definition struct {
-	ID               string        `json:"id"`
-	Name             string        `json:"name"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Role identifies a character's profession or the profession for a spirit's passive.
+	Role             string        `json:"role,omitempty"`
 	Element          string        `json:"element"`
 	SecondaryElement string        `json:"secondaryElement,omitempty"`
 	Levels           map[int]Stats `json:"levels"`
@@ -109,13 +112,22 @@ const Team = -1
 const Enemy = -2
 
 type Event struct {
-	TimeMS     int     `json:"timeMs"`
-	Kind       string  `json:"kind"`
-	Slot       int     `json:"slot"`
-	Action     Action  `json:"action,omitempty"`
-	Name       string  `json:"name,omitempty"`
-	Element    string  `json:"element,omitempty"`
-	Value      float64 `json:"value,omitempty"`
-	Target     *int    `json:"target,omitempty"`
-	DurationMS int     `json:"durationMs,omitempty"`
+	TimeMS       int     `json:"timeMs"`
+	Kind         string  `json:"kind"`
+	Slot         int     `json:"slot"`
+	Action       Action  `json:"action,omitempty"`
+	DamageAction Action  `json:"damageAction,omitempty"`
+	Name         string  `json:"name,omitempty"`
+	Element      string  `json:"element,omitempty"`
+	Value        float64 `json:"value,omitempty"`
+	Target       *int    `json:"target,omitempty"`
+	DurationMS   int     `json:"durationMs,omitempty"`
+}
+
+// EffectiveAction follows the executed move for inputs that produce a derived attack.
+func (e Event) EffectiveAction() Action {
+	if e.DamageAction != "" {
+		return e.DamageAction
+	}
+	return e.Action
 }

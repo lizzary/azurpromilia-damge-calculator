@@ -84,11 +84,22 @@ type BuffState struct {
 	EndMS  int     `json:"endMs"`
 }
 
+// Permanent is an untimed buff duration and end time, distinct from Missing.
+const Permanent = -2
+
+func (b BuffState) activeAt(ms int) bool { return b.EndMS == Permanent || b.EndMS > ms }
+
 func (c frame) Buff(target int, id, stat string, amount float64, duration int) {
 	b := &BuffState{target, id, stat, amount, c.now + duration}
+	if duration == Permanent {
+		b.EndMS = Permanent
+	}
 	c.buffs = slices.DeleteFunc(c.buffs, func(old *BuffState) bool { return old.Target == target && old.ID == id && old.Stat == stat })
 	c.buffs = append(c.buffs, b)
 	c.emit(Event{Kind: "buff", Slot: c.owner, Action: c.action, Name: id, Value: amount, Target: &target, DurationMS: duration})
+	if duration == Permanent {
+		return
+	}
 	c.schedule(duration, 0, func() {
 		if i := slices.Index(c.buffs, b); i >= 0 {
 			c.buffs = slices.Delete(c.buffs, i, i+1)
@@ -98,7 +109,7 @@ func (c frame) Buff(target int, id, stat string, amount float64, duration int) {
 }
 func (c frame) HasBuff(target int, id string) bool {
 	for _, b := range c.buffs {
-		if b.Target == target && b.ID == id && b.EndMS > c.now {
+		if b.Target == target && b.ID == id && b.activeAt(c.now) {
 			return true
 		}
 	}
@@ -107,7 +118,7 @@ func (c frame) HasBuff(target int, id string) bool {
 func (c frame) bonus(slot int, stat string) float64 {
 	var sum float64
 	for _, b := range c.buffs {
-		if (b.Target == slot || slot >= 0 && b.Target == Team) && b.Stat == stat && b.EndMS > c.now {
+		if (b.Target == slot || slot >= 0 && b.Target == Team) && b.Stat == stat && b.activeAt(c.now) {
 			sum += b.Amount
 		}
 	}
@@ -121,16 +132,20 @@ func (c frame) Stat(slot int, key string) float64 {
 		return c.bonus(Enemy, key)
 	}
 	a := c.team[slot]
-	n := panel(a.def.Levels[a.build.Level], key, true)
+	base := a.def.Levels[a.build.Level]
+	n := panel(base, key, true)
+	pct := panel(base, key+"Pct", false) + c.bonus(slot, key+"Pct")
 	if key == "overloadCrit" {
 		n += 0.002 * float64(c.Marks("wood"))
 	}
 	for _, g := range a.equipment {
 		if g.category != Kibos {
-			n += panel(g.def.Levels[g.level], key, false)
+			gear := g.def.Levels[g.level]
+			n += panel(gear, key, false)
+			pct += panel(gear, key+"Pct", false)
 		}
 	}
-	return n*(1+c.bonus(slot, key+"Pct")) + c.bonus(slot, key)
+	return n*(1+pct) + c.bonus(slot, key)
 }
 func panel(base Stats, key string, character bool) float64 {
 	var n float64
@@ -139,6 +154,8 @@ func panel(base Stats, key string, character bool) float64 {
 		n = Value(base.Attack, 0)
 	case "hp":
 		n = Value(base.HP, 0)
+	case "hpPct":
+		n = Value(base.HPPct, 0)
 	case "defense":
 		n = Value(base.Defense, 0)
 	case "strength":

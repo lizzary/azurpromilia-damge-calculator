@@ -22,7 +22,7 @@ func base(attack, hp, defense, strength float64) combat.Stats {
 }
 
 var definition = combat.Definition{
-	ID: "lily", Name: "莉莉", Element: "wind",
+	ID: "lily", Name: "莉莉", Role: "增幅", Element: "wind",
 	Levels: map[int]combat.Stats{
 		1:   base(43, 245, 3, 8),
 		10:  base(74, 421, 13, 21),
