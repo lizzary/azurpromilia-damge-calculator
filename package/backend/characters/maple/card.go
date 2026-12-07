@@ -25,7 +25,7 @@ func (m *card) Plan(ctx combat.Context, action combat.Action, step int) combat.M
 	case combat.Light:
 		stage := (step - 1) % lightSteps
 		name := fmt.Sprintf("星喵舞步·第%d段", stage+1)
-		return combat.Move{Name: name, DurationMS: -1, Apply: func(c combat.Context) {
+		return combat.Move{Name: name, DurationMS: combat.Missing, Apply: func(c combat.Context) {
 			scale := c.Ratio("lightHitScale")
 			for _, group := range lightSequence[stage] {
 				for range group.count {
@@ -35,7 +35,7 @@ func (m *card) Plan(ctx combat.Context, action combat.Action, step int) combat.M
 			c.GainEnergy(lightEnergy[stage])
 		}}
 	case combat.Heavy:
-		return combat.Move{Name: "星喵舞步·重击", DurationMS: -1, Apply: func(c combat.Context) {
+		return combat.Move{Name: "星喵舞步·重击", DurationMS: combat.Missing, Apply: func(c combat.Context) {
 			c.Buff(c.Owner(), rush, "", 0, rushMS)
 			multiHit(c, "星喵舞步·重击", c.Ratio("heavy"), heavyHits)
 			c.GainEnergy(heavyEnergy)
@@ -43,9 +43,9 @@ func (m *card) Plan(ctx combat.Context, action combat.Action, step int) combat.M
 	case combat.Skill:
 		return m.echo(ctx)
 	case combat.Ultimate:
-		return combat.Move{Name: "肉垫冲击", Apply: m.ultimate}
+		return combat.Move{Name: "肉垫冲击", DurationMS: combat.Missing, Apply: m.ultimate}
 	case combat.Exit:
-		return combat.Move{Name: "元气鼓舞", DurationMS: -1, CooldownMS: exitCooldownMS, Apply: func(c combat.Context) {
+		return combat.Move{Name: "元气鼓舞", CooldownMS: exitCooldownMS, Apply: func(c combat.Context) {
 			multiHit(c, "元气鼓舞", c.Ratio("exit"), exitHits)
 			c.GainEnergy(exitEnergy)
 			c.AddMarks("light", 1)
@@ -69,7 +69,7 @@ func multiHit(c combat.Context, name string, totalRatio float64, hits int) {
 
 func (m *card) echo(ctx combat.Context) combat.Move {
 	if ctx.Now() < m.followUntil {
-		return combat.Move{Name: "闪亮旋风·二段", DurationMS: -1, Apply: func(c combat.Context) {
+		return combat.Move{Name: "闪亮旋风·二段", DurationMS: combat.Missing, Apply: func(c combat.Context) {
 			m.followUntil = 0
 			multiHit(c, "闪亮旋风·二段", c.Ratio("skill"), echoHits)
 			c.GainEnergy(echoEnergy)
@@ -81,7 +81,7 @@ func (m *card) echo(ctx combat.Context) combat.Move {
 	if left := m.echoReady - ctx.Now(); left > 0 {
 		return combat.Move{CooldownMS: left}
 	}
-	return combat.Move{Name: "闪亮旋风·一段", DurationMS: -1, Apply: func(c combat.Context) {
+	return combat.Move{Name: "闪亮旋风·一段", DurationMS: combat.Missing, Apply: func(c combat.Context) {
 		m.echoReady = c.Now() + echoCooldownMS
 		if c.HasBuff(c.Owner(), rush) {
 			m.followUntil = c.Now() + echoWindowMS

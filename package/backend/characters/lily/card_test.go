@@ -53,10 +53,10 @@ func TestWindBonusStartsAfterHitAndExpiresAtEndpoint(t *testing.T) {
 		t.Fatalf("unexpected final state: %+v", result)
 	}
 	base := simulate(t, light).TotalDamage
-	if damage[0].TimeMS != 500 || damage[48].TimeMS != 24500 {
+	if damage[0].TimeMS != 1000 || damage[48].TimeMS != 25000 {
 		t.Fatalf("unexpected damage times: %+v", damage)
 	}
-	// Normal stages 1, 2, 3 hit for 15%, 25%, 45%. E grants its buff after hitting.
+	// E grants its buff after hitting. The 48th light lands at expiry, on stage three.
 	assertClose(t, damage[0].Value, base*2/.15)
 	assertClose(t, damage[1].Value, base*1.2)
 	assertClose(t, damage[47].Value, base*.25/.15*1.2)
@@ -83,7 +83,7 @@ func TestCooldownBoundaryAndBuffRefresh(t *testing.T) {
 		t.Fatalf("refresh should extend both buffs: %+v", result.Buffs)
 	}
 	for _, b := range result.Buffs {
-		if b.EndMS != 43000 {
+		if b.EndMS != 44000 {
 			t.Errorf("unexpected refreshed expiry: %+v", b)
 		}
 	}
@@ -95,7 +95,7 @@ func TestUltimateAndGuardOnExit(t *testing.T) {
 	one := 1
 	result := simulate(t, combat.Input{Action: combat.Skill}, combat.Input{Action: combat.Ultimate},
 		combat.Input{Action: combat.Switch, Slot: &one}, combat.Input{Action: combat.Light})
-	if result.DurationMS != 1000 || result.Members[0].Energy >= 1 || result.Marks["wind"] != 4 {
+	if result.DurationMS != 2500 || result.Members[0].Energy >= 1 || result.Marks["wind"] != 4 {
 		t.Fatalf("unexpected cast, energy or marks: %+v", result)
 	}
 	var guard *combat.BuffState
@@ -105,11 +105,11 @@ func TestUltimateAndGuardOnExit(t *testing.T) {
 			break
 		}
 	}
-	if guard == nil || guard.Target != combat.Team || guard.Stat != "damageReduction" || guard.Amount != .30 || guard.EndMS != 6500 {
+	if guard == nil || guard.Target != combat.Team || guard.Stat != "damageReduction" || guard.Amount != .30 || guard.EndMS != 8000 {
 		t.Fatalf("unexpected guard for Lv.12 exit: %+v", guard)
 	}
 	damage := hits(result)
-	if len(damage) != 3 || damage[1].TimeMS != 500 || damage[2].Slot != one {
+	if len(damage) != 3 || damage[1].TimeMS != 2000 || damage[2].Slot != one {
 		t.Fatalf("unexpected damage events: %+v", damage)
 	}
 	assertClose(t, damage[1].Value, simulate(t, combat.Input{Action: combat.Ultimate}).TotalDamage*1.2)
@@ -125,9 +125,9 @@ func TestHitAndPassiveEnergy(t *testing.T) {
 	actions = append(actions, combat.Input{Action: combat.Heavy}, combat.Input{Action: combat.Skill},
 		combat.Input{Action: combat.Switch, Slot: &one}, combat.Input{Action: combat.Light})
 	result := simulate(t, actions...)
-	// Q grants three marks. Every action ends after 0.5 s; E grants the fourth
-	// mark after its hit. Lily regenerates at the bench rate during her ally's light.
-	front := (3.5*.417 + 3*.2099 + 4*.28 + 6*.2199 + 5*.28 + 5*.55 + 5*.49 + 5*.62) * 1.012
+	// Five lights, a heavy and E take 4.5 s after Q. E adds the fourth
+	// mark as it hits, then Lily spends her ally's 0.5 s light on the bench.
+	front := (4.5*.417 + 3*.2099 + 4*.28 + 6*.2199 + 5*.28 + 5*.55 + 5*.49 + 5*.62) * 1.012
 	back := .5 * .2084 * 1.016
 	assertClose(t, result.Members[0].Energy, front+back)
 }

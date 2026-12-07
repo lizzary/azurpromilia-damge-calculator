@@ -63,7 +63,7 @@ type Build struct {
 type Move struct {
 	Name         string
 	DamageAction Action // optional effective attack type for a derived attack
-	DurationMS   int    // -1 = 500 ms; 0 = instant
+	DurationMS   int    // Missing defaults to 500 ms for an effective light attack, otherwise 1000 ms. Exit and Enter are fixed at 0 and 1000 ms.
 	CooldownMS   int
 	Apply        func(Context)
 }
@@ -90,9 +90,11 @@ type Context interface {
 	Active() int
 	TeamSize() int
 	Element(slot int) string
+	HasElement(slot int, element string) bool // matches either affinity
 	Level() int
 	SourceStat(key string) float64 // acting unit's panel; Kibo has an independent panel
 	GainEnergy(amount float64)
+	GainEnergyFor(slot int, amount float64)
 	SetCount(name string) int
 	Ratio(key string) float64          // owner's selected skill level, defaults to 1
 	Stat(slot int, key string) float64 // attack, defense, hp, strength, critRate, critDamage

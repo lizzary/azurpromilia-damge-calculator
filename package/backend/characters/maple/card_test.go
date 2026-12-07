@@ -52,7 +52,7 @@ func TestSecondCastNeedsRushAndUsesFirstCastCooldown(t *testing.T) {
 		t.Fatal("missing prepared follow-up")
 	}
 	result := run(t, append(prep, skill, combat.Input{Action: combat.Ultimate})...)
-	if result.Available[combat.Skill].RemainingMS != 23500 || result.Marks["light"] != 4 ||
+	if result.Available[combat.Skill].RemainingMS != 22000 || result.Marks["light"] != 4 ||
 		result.Marks["wood"] != 1 || result.Members[0].Energy != 0 {
 		t.Fatalf("unexpected rotation result: %+v", result)
 	}
@@ -84,7 +84,7 @@ func TestFieldTicksAcrossSwitchAndGrantsOwnerLinger(t *testing.T) {
 	for _, ev := range result.Events {
 		if ev.Kind == "damage" && ev.Name == "肉垫冲击·法阵" {
 			ticks++
-			if ev.Slot != 0 || ev.TimeMS != ticks*1000 {
+			if ev.Slot != 0 || ev.TimeMS != 1000+ticks*1000 {
 				t.Fatalf("field tick: %+v", ev)
 			}
 		}
@@ -96,7 +96,7 @@ func TestFieldTicksAcrossSwitchAndGrantsOwnerLinger(t *testing.T) {
 	for _, b := range result.Buffs {
 		if b.ID == "肉垫冲击·法阵" {
 			remaining++
-			if b.Target != 1 || b.EndMS != 20000 {
+			if b.Target != 1 || b.EndMS != 21000 {
 				t.Fatalf("unexpected lingering buff: %+v", b)
 			}
 		}
@@ -109,6 +109,9 @@ func TestFieldTicksAcrossSwitchAndGrantsOwnerLinger(t *testing.T) {
 func TestRushProcsPerHeavyAndExitHit(t *testing.T) {
 	ally := 1
 	result := run(t, combat.Input{Action: combat.Heavy}, combat.Input{Action: combat.Switch, Slot: &ally})
+	if result.DurationMS != 1000 || result.Active != ally {
+		t.Fatalf("switch after heavy: duration %d ms, active slot %d", result.DurationMS, result.Active)
+	}
 	count := map[combat.Action]int{}
 	for _, e := range result.Events {
 		if e.Kind == "damage" && e.Name == "喵喵连击" {

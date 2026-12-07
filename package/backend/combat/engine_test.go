@@ -51,13 +51,58 @@ func run(t *testing.T, r Registry, team []Build, actions []Input) Result {
 	}
 	return result
 }
+
+func TestSwitchActivatesIncomingSlotAtExit(t *testing.T) {
+	r := fixture()
+	addHandoff := func(id string, action Action, duration int) {
+		entry := r.Characters[id]
+		entry.New = func(Build) Card {
+			return testCard(func(_ Context, k Action, _ int) Move {
+				if k != action {
+					return Move{}
+				}
+				return Move{DurationMS: duration, CooldownMS: 3000, Apply: func(c Context) {
+					if c.Active() != 1 {
+						t.Errorf("during %s active slot = %d, want 1", k, c.Active())
+					}
+				}}
+			})
+		}
+		r.Characters[id] = entry
+	}
+	// Handoff timing takes precedence over the card's ordinary action duration.
+	addHandoff("a", Exit, 2000)
+	addHandoff("b", Enter, 0)
+	a, b := 0, 1
+	result := run(t, r, []Build{{ID: "a"}, {ID: "b"}}, []Input{
+		{Action: Kibo}, {Action: Switch, Slot: &b},
+		{Action: Switch, Slot: &a}, // no handoff skills in this direction
+		{Action: Switch, Slot: &b}, // both skills are on cooldown
+	})
+	type handoff struct {
+		kind     string
+		move     Action
+		slot, at int
+	}
+	var events []handoff
+	for _, e := range result.Events {
+		if e.Action == Enter || e.Action == Exit {
+			events = append(events, handoff{e.Kind, e.Action, e.Slot, e.TimeMS})
+		}
+	}
+	want := []handoff{{"start", Exit, a, 0}, {"action", Exit, a, 0}, {"start", Enter, b, 0}, {"action", Enter, b, 1000}}
+	if !reflect.DeepEqual(events, want) || result.DurationMS != 1000 || result.Active != b {
+		t.Fatalf("handoffs %+v, duration %d ms, active slot %d", events, result.DurationMS, result.Active)
+	}
+}
+
 func TestExactTimelineAndIndependentSources(t *testing.T) {
 	r := fixture()
 	slot := 1
 	actions := append(inputs(Skill), Input{Action: Switch, Slot: &slot})
 	actions = append(actions, inputs(Light, Kibo, Light)...)
 	result := run(t, r, []Build{{ID: "a"}, {ID: "b"}}, actions)
-	if result.DurationMS != 1500 || result.TotalDamage != 450 || result.DPS != 300 {
+	if result.DurationMS != 2000 || result.TotalDamage != 450 || result.DPS != 225 {
 		t.Fatalf("unexpected totals %+v", result)
 	}
 	var steps, ticks []float64
@@ -85,7 +130,7 @@ func TestAvailabilityComboAndNoTail(t *testing.T) {
 	r := fixture()
 	team := []Build{{ID: "a", Skills: map[string]int{"light": 2}}}
 	result := run(t, r, team, inputs(Skill))
-	if result.Available[Skill].RemainingMS != 1000 || result.TotalDamage != 0 || result.Buffs[0].EndMS != 1500 {
+	if result.Available[Skill].RemainingMS != 1000 || result.TotalDamage != 0 || result.Buffs[0].EndMS != 2000 {
 		t.Fatal(result)
 	}
 	result = run(t, r, team, inputs(Skill, Light, Heavy, Light, Skill))
@@ -111,12 +156,12 @@ type testAccessory struct{ category Category }
 
 func (g testAccessory) Equip(c Context, _ Build) {
 	if g.category == Items && c.SetCount("test") == 2 {
-		c.Buff(c.Owner(), "two piece", "damage", .5, 1000)
+		c.Buff(c.Owner(), "two piece", "damage", .5, 2000)
 	}
 }
 func (g testAccessory) Plan(_ Context, k Action, _ int) Move {
 	if g.category == Kibos && k == Kibo {
-		return Move{DurationMS: 3000, CooldownMS: 999, Apply: func(c Context) { c.Buff(c.Owner(), "partner", "attack", c.Ratio("active"), 1000) }}
+		return Move{DurationMS: 3000, CooldownMS: 999, Apply: func(c Context) { c.Buff(c.Owner(), "partner", "attack", c.Ratio("active"), 2000) }}
 	}
 	return Move{}
 }

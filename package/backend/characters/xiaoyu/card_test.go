@@ -24,7 +24,7 @@ func simulate(t *testing.T, skills map[string]int, actions ...combat.Action) com
 
 func TestFullHeavyComboEntersBondOnThirdImpact(t *testing.T) {
 	got := simulate(t, nil, combat.Heavy, combat.Heavy, combat.Heavy, combat.Kibo, combat.Light)
-	if got.DurationMS != 2000 || got.Marks["wind"] != 2 {
+	if got.DurationMS != 3500 || got.Marks["wind"] != 2 {
 		t.Fatalf("duration %d ms, marks %v", got.DurationMS, got.Marks)
 	}
 	var bondStart int
@@ -37,7 +37,7 @@ func TestFullHeavyComboEntersBondOnThirdImpact(t *testing.T) {
 			damage = append(damage, e.Name)
 		}
 	}
-	if bondStart != 1500 || !slices.Equal(damage, []string{"重击", "重击", "重击", "结缘普攻·1"}) {
+	if bondStart != 3000 || !slices.Equal(damage, []string{"重击", "重击", "重击", "结缘普攻·1"}) {
 		t.Fatalf("bond began at %d ms, hits %v", bondStart, damage)
 	}
 }
@@ -46,15 +46,20 @@ func TestBondedSkillBranchAndIndependentKibo(t *testing.T) {
 	// 此处大招直接入结缘，零印记也可正常接完派生。
 	got := simulate(t, nil, combat.Ultimate, combat.Skill, combat.Kibo, combat.Light, combat.Light, combat.Light)
 	var names []string
+	var hitTimes []int
 	for _, e := range got.Events {
 		if e.Kind == "damage" {
 			names = append(names, e.Name)
+			hitTimes = append(hitTimes, e.TimeMS)
 		}
 		if e.Name == "强化特殊重击" && e.Kind == "damage" && e.Action != combat.Heavy {
 			t.Fatalf("derived action type %q", e.Action)
 		}
 	}
 	want := []string{"世间缘", "落花影", "强化特殊重击", "结缘普攻·3", "强化特殊重击"}
+	if !slices.Equal(hitTimes, []int{1000, 2000, 3000, 3500, 4500}) {
+		t.Fatalf("unexpected hit times: %v", hitTimes)
+	}
 	if !slices.Equal(names, want) || got.Marks["wind"] != 0 {
 		t.Fatalf("got %v, marks %v", names, got.Marks)
 	}
@@ -82,7 +87,7 @@ func TestOrdinarySpecialConsumesAndResumesAtThirdLight(t *testing.T) {
 
 func TestBondExpiresAtBoundary(t *testing.T) {
 	actions := []combat.Action{combat.Ultimate}
-	for range 21 {
+	for range 16 {
 		actions = append(actions, combat.Light)
 	}
 	got := simulate(t, nil, actions...)
@@ -96,7 +101,7 @@ func TestBondExpiresAtBoundary(t *testing.T) {
 			lastHit = e.Name
 		}
 	}
-	if expiredAt != 10000 || lastHit != "画扇春·1" {
+	if expiredAt != 11000 || lastHit != "画扇春·1" {
 		t.Fatalf("expiry %d ms, last hit %q", expiredAt, lastHit)
 	}
 }
@@ -114,7 +119,7 @@ func TestBondedLightSharesAndSkillEnergy(t *testing.T) {
 		t.Fatalf("bonded light damage %v", hits)
 	}
 	got = simulate(t, nil, combat.Ultimate, combat.Skill)
-	if math.Abs(got.Members[0].Energy-(2.88+.5*.417)) > 1e-9 {
+	if math.Abs(got.Members[0].Energy-(2.88+.417)) > 1e-9 {
 		t.Fatalf("energy %v", got.Members[0].Energy)
 	}
 }

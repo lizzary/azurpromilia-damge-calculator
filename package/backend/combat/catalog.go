@@ -118,8 +118,13 @@ func (r Registry) load(b Build) (*actor, error) {
 		if cat == Items && selection.Level == 0 {
 			selection.Level = 15
 		}
-		if cat == Spirits && selection.Level == 0 {
+		if (cat == Spirits || cat == Kibos) && selection.Level == 0 {
 			selection.Level = 1
+		}
+		// Stages II through V each raise the active skill once. A supplied
+		// skill level is an explicit selection for this simulation.
+		if cat == Kibos && selection.SourceStage > 1 && len(selection.Skills) == 0 {
+			selection.Skills = map[string]int{"active": selection.SourceStage}
 		}
 		if cat == Items && selection.Level != 15 {
 			return fmt.Errorf("equipment must be enhanced to +15")

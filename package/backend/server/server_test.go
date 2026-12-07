@@ -3,8 +3,10 @@ package server
 import (
 	"encoding/json"
 	"io/fs"
+	"math"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -78,6 +80,66 @@ func TestCatalog(t *testing.T) {
 	}
 }
 
+func TestBuiltInKiboCatalogAndSelections(t *testing.T) {
+	h := New(catalog.New(), nil)
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/api/catalog", nil))
+	var view catalogView
+	if err := json.Unmarshal(w.Body.Bytes(), &view); err != nil {
+		t.Fatal(err)
+	}
+	ids := []string{"sencailingdie", "tuotuolong", "yinbawa"}
+	if w.Code != http.StatusOK || len(view.Kibo) != len(ids) {
+		t.Fatalf("catalog status %d, Kibo count %d", w.Code, len(view.Kibo))
+	}
+	for i, entry := range view.Kibo {
+		if entry.ID != ids[i] || !slices.Equal(entry.SourceStages, []int{0, 1, 2, 3, 4, 5}) ||
+			len(entry.Skills) == 0 || len(entry.Levels) != 11 {
+			t.Fatalf("incomplete Kibo catalog entry: %+v", entry)
+		}
+		for _, level := range []int{1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100} {
+			if entry.Levels[level].Attack != combat.Missing {
+				t.Errorf("%s level %d: expected missing Kibo attack", entry.ID, level)
+			}
+		}
+		for key, values := range entry.Skills {
+			if len(values) != 5 || entry.SkillGroups[key] != "active" {
+				t.Errorf("%s: invalid active skill table %q", entry.ID, key)
+			}
+		}
+	}
+	for _, tc := range []struct {
+		kibo        string
+		status      int
+		attackBonus float64
+	}{
+		{`{"id":"tuotuolong"}`, 200, .138},
+		{`{"id":"tuotuolong","sourceStage":4}`, 200, .234},
+		{`{"id":"tuotuolong","level":100,"sourceStage":5,"skills":{"active":2}}`, 200, .162},
+		{`{"id":"tuotuolong","level":19}`, 422, 0},
+		{`{"id":"tuotuolong","sourceStage":6}`, 422, 0},
+		{`{"id":"tuotuolong","skills":{"active":6}}`, 422, 0},
+	} {
+		req := httptest.NewRequest("POST", "/api/simulate", strings.NewReader(
+			`{"team":[{"id":"maple","kibo":`+tc.kibo+`}],"actions":[{"action":"kibo"}]}`))
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != tc.status {
+			t.Fatalf("%s: status %d, body %s", tc.kibo, w.Code, w.Body.String())
+		}
+		if tc.status == http.StatusOK {
+			var got combat.Result
+			if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+				t.Fatal(err)
+			}
+			if len(got.Buffs) != 1 || math.Abs(got.Buffs[0].Amount-tc.attackBonus) > 1e-9 {
+				t.Errorf("%s: unexpected buffs %+v", tc.kibo, got.Buffs)
+			}
+		}
+	}
+}
+
 func TestSimulate(t *testing.T) {
 	h := testHandler(nil)
 	valid := `{"team":[{"id":"lily","skills":{"skill":3}}],"actions":[{"action":"skill"},{"action":"ultimate"}]}`
@@ -110,7 +172,7 @@ func TestSimulate(t *testing.T) {
 				if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil {
 					t.Fatal(err)
 				}
-				if result.DurationMS != 500 || result.TotalDamage <= 0 || result.Available[combat.Ultimate].Ready ||
+				if result.DurationMS != 2000 || result.TotalDamage <= 0 || result.Available[combat.Ultimate].Ready ||
 					result.Marks["wind"] == 0 {
 					t.Errorf("unexpected simulation: %+v", result)
 				}

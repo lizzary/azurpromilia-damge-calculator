@@ -10,12 +10,12 @@ import (
 )
 
 func TestFlowerDanceStacksFollowExecutedMove(t *testing.T) {
-	// 第三秒的重击消耗五段普攻所给的风印。其后 Q 和 E 各把轻击派生为重击。
+	// 3.5 秒时重击消耗五段轻击所给的风印。其后 Q 和 E 各把轻击派生为重击。
 	req := combat.Request{Team: []combat.Build{{ID: "xiaoyu", Spirit: &combat.Attachment{ID: "flowerdance", Level: 90}}}}
 	for _, a := range []combat.Action{
 		combat.Light, combat.Kibo, combat.Light, combat.Light, combat.Light, combat.Light,
 		combat.Heavy, combat.Ultimate, combat.Light, combat.Skill, combat.Light,
-		combat.Heavy, combat.Heavy, combat.Heavy, combat.Heavy, combat.Heavy, combat.Heavy, combat.Light,
+		combat.Heavy, combat.Heavy, combat.Heavy, combat.Light,
 	} {
 		req.Actions = append(req.Actions, combat.Input{Action: a})
 	}
@@ -40,11 +40,11 @@ func TestFlowerDanceStacksFollowExecutedMove(t *testing.T) {
 		if e.Name == "花舞" && e.Kind == "buffExpired" {
 			got = append(got, change{e.TimeMS, 0})
 		}
-		if e.Kind == "overload" && e.Element == "wind" && e.TimeMS == 3000 {
+		if e.Kind == "overload" && e.Element == "wind" && e.TimeMS == 3500 {
 			windHit = e.Value
 		}
 	}
-	want := []change{{500, 1}, {1000, 2}, {1500, 3}, {2000, 3}, {2500, 3}, {3000, 3}, {4000, 3}, {8000, 0}, {8000, 1}}
+	want := []change{{500, 1}, {1000, 2}, {1500, 3}, {2000, 3}, {2500, 3}, {4500, 3}, {6500, 3}, {10500, 0}, {11000, 1}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("flower dance changes = %v, want %v", got, want)
 	}
@@ -64,7 +64,7 @@ func TestFlowerDanceWindAndLightOverloadRefreshStrength(t *testing.T) {
 			{Action: combat.Heavy}, {Action: combat.Heavy}, {Action: combat.Heavy}, {Action: combat.Ultimate},
 		},
 	}
-	for range 16 {
+	for range 8 {
 		req.Actions = append(req.Actions, combat.Input{Action: combat.Heavy})
 	}
 	result, err := catalog.New().Simulate(req)
@@ -76,12 +76,12 @@ func TestFlowerDanceWindAndLightOverloadRefreshStrength(t *testing.T) {
 	var refreshes, expiredAt int
 	for _, e := range result.Events {
 		switch {
-		case e.Kind == "overload":
+		case e.Kind == "overload" && e.Slot == xiaoyuSlot:
 			elements = append(elements, e.Element)
 			hits = append(hits, e.Value)
 		case e.Name == "花之舞" && e.Kind == "buff":
 			if e.Value != .20 || e.DurationMS != 8000 || e.Target == nil || *e.Target != xiaoyuSlot ||
-				e.TimeMS != 3000 || len(hits) != refreshes+1 {
+				e.TimeMS != 6000 || len(hits) != refreshes+1 {
 				t.Fatalf("unexpected strength buff after %d hits: %+v", len(hits), e)
 			}
 			refreshes++
@@ -89,7 +89,7 @@ func TestFlowerDanceWindAndLightOverloadRefreshStrength(t *testing.T) {
 			expiredAt = e.TimeMS
 		}
 	}
-	if !reflect.DeepEqual(elements, []string{"wind", "wind", "light", "light"}) || refreshes != 4 || expiredAt != 11000 {
+	if !reflect.DeepEqual(elements, []string{"wind", "wind", "light", "light"}) || refreshes != 4 || expiredAt != 14000 {
 		t.Fatalf("overloads %v, strength refreshes %d, expired at %d ms", elements, refreshes, expiredAt)
 	}
 	// 第二枚风印起吃到 20% 超限强度；同毫秒后续光印只刷新持续时间。

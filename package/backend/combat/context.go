@@ -14,6 +14,10 @@ func (c frame) Owner() int              { return c.owner }
 func (c frame) Active() int             { return c.active }
 func (c frame) TeamSize() int           { return len(c.team) }
 func (c frame) Element(slot int) string { return c.team[slot].def.Element }
+func (c frame) HasElement(slot int, element string) bool {
+	d := c.team[slot].def
+	return element != "" && (element == d.Element || element == d.SecondaryElement)
+}
 func (c frame) partner() *equipped {
 	a := c.team[c.owner]
 	if c.gear >= 0 && a.equipment[c.gear].category == Kibos {
@@ -35,11 +39,14 @@ func (c frame) SourceStat(key string) float64 {
 	return c.Stat(c.owner, key)
 }
 func (c frame) GainEnergy(amount float64) {
-	a := c.team[c.owner]
+	c.GainEnergyFor(c.owner, amount)
+}
+func (c frame) GainEnergyFor(slot int, amount float64) {
+	a := c.team[slot]
 	gain := min(100-a.energy, max(0, amount)*c.energyMultiplier())
 	if gain > 0 {
 		a.energy += gain
-		c.Record("energy", "星决蓄能", gain)
+		c.emit(Event{Kind: "energy", Name: "星决蓄能", Slot: slot, Action: c.action, Value: gain})
 	}
 }
 func (c frame) SetCount(name string) int {
@@ -183,8 +190,13 @@ func (c frame) AddMarks(element string, count int) {
 		return
 	}
 	first := c.Marks(element) == 0
+	source := c
+	if c.partner() != nil {
+		// A Kibo grants marks to its partner. Subsequent mark procs use the partner's panel.
+		source.gear = -1
+	}
 	for i := 0; i < n; i++ {
-		c.marks[element] = append(c.marks[element], c)
+		c.marks[element] = append(c.marks[element], source)
 	}
 	if first && element == "light" {
 		c.lightReadyAt = c.now + 5000

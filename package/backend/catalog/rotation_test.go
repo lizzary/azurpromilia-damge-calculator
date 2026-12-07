@@ -29,7 +29,7 @@ func TestThreeCharacterRotation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.Active != xiaoyu || result.DurationMS != 5000 || !result.Available[combat.Kibo].Ready || result.Available[combat.Skill].Ready || result.Available[combat.Ultimate].Ready {
+	if result.Active != xiaoyu || result.DurationMS != 11500 || !result.Available[combat.Kibo].Ready || result.Available[combat.Skill].Ready || result.Available[combat.Ultimate].Ready {
 		t.Fatal(result)
 	}
 	var initialAction, lastHit string
@@ -53,7 +53,7 @@ func TestThreeCharacterRotation(t *testing.T) {
 			consumedWind += int(e.Value)
 		}
 	}
-	if initialAction != "星喵舞步·重击" || lastHit != "强化特殊重击" || ticks != 3 || kibos != 3 || consumedLight != 4 || consumedWind != 4 {
+	if initialAction != "星喵舞步·重击" || lastHit != "强化特殊重击" || ticks != 7 || kibos != 3 || consumedLight != 4 || consumedWind != 4 {
 		t.Fatalf("%s .. %s, ticks %d kibos %d consumed %d light %d wind", initialAction, lastHit, ticks, kibos, consumedLight, consumedWind)
 	}
 	total := 0.0
@@ -143,4 +143,57 @@ func TestMismatchedSpiritRoleKeepsStats(t *testing.T) {
 	if math.Abs(got.TotalDamage-want) > 1e-8 {
 		t.Fatalf("damage %.4f, want %.4f with the spirit's base attack", got.TotalDamage, want)
 	}
+}
+
+func TestThreeCharacterRotationWithKibos(t *testing.T) {
+	r := catalog.New()
+	req := threeCharacterRotation()
+	for slot, id := range []string{"flowerdance", "futurestar", "farmingtime"} {
+		req.Team[slot].Spirit = &combat.Attachment{ID: id, Level: 100}
+	}
+	baseline, err := r.Simulate(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for slot, id := range []string{"sencailingdie", "tuotuolong", "yinbawa"} {
+		req.Team[slot].Kibo = &combat.Attachment{ID: id, Level: 90, SourceStage: 5}
+	}
+	got, err := r.Simulate(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.DurationMS != baseline.DurationMS || got.TotalDamage <= baseline.TotalDamage || !got.Available[combat.Kibo].Ready {
+		t.Fatalf("with Kibos: %d ms, %.2f damage; baseline: %d ms, %.2f damage",
+			got.DurationMS, got.TotalDamage, baseline.DurationMS, baseline.TotalDamage)
+	}
+	type cast struct {
+		slot, ms int
+		name     string
+	}
+	var casts []cast
+	for _, event := range got.Events {
+		if event.Kind == "action" {
+			casts = append(casts, cast{event.Slot, event.TimeMS, event.Name})
+		}
+		if event.Action == combat.Kibo && (event.Kind == "damage" || event.Kind == "overload") {
+			t.Fatalf("unexpected direct Kibo hit: %+v", event)
+		}
+	}
+	want := []cast{
+		{1, 1000, "星喵舞步·重击"}, {1, 1000, "震地回响"},
+		{1, 2000, "闪亮旋风·一段"}, {1, 3000, "闪亮旋风·二段"}, {1, 4000, "肉垫冲击"},
+		{1, 4000, "元气鼓舞"}, {2, 4000, "风暴音域"},
+		{2, 5000, "不屈之心"}, {2, 6000, "绝境高墙"}, {2, 6000, "骑士加护"},
+		{0, 7000, "驭仙风"}, {0, 7000, "幻惑之风"},
+		{0, 8000, "世间缘"}, {0, 9000, "落花影"},
+		{0, 10000, "强化特殊重击"}, {0, 10500, "结缘普攻·3"}, {0, 11500, "强化特殊重击"},
+	}
+	if !reflect.DeepEqual(casts, want) {
+		t.Fatalf("casts = %+v, want %+v", casts, want)
+	}
+	replay, err := r.Simulate(req)
+	if err != nil || !reflect.DeepEqual(replay, got) {
+		t.Fatalf("Kibo rotation changed on replay: %v", err)
+	}
+	t.Logf("rotation with spirits and Kibos: %d ms, %.2f expected damage, %.2f DPS", got.DurationMS, got.TotalDamage, got.DPS)
 }

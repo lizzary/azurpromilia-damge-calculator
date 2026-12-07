@@ -12,7 +12,7 @@ import (
 type temporaryHPItem struct{ public.Passive }
 
 func (temporaryHPItem) Equip(c combat.Context, _ combat.Build) {
-	c.Buff(c.Owner(), "temporary HP", "hp", 1000, 1200)
+	c.Buff(c.Owner(), "temporary HP", "hp", 1000, 1750)
 }
 
 func TestFarmingTimeSnapshotsHealthOnCompletedHandoffs(t *testing.T) {
@@ -30,7 +30,7 @@ func TestFarmingTimeSnapshotsHealthOnCompletedHandoffs(t *testing.T) {
 		Actions: []combat.Input{
 			{Action: combat.Switch, Slot: &lily}, // Initial selection does not cast a skill.
 			{Action: combat.Light},
-			{Action: combat.Switch, Slot: &xiaoyu}, // Lily exits at 500, Xiaoyu enters at 1000.
+			{Action: combat.Switch, Slot: &xiaoyu}, // Lily exits at 500, Xiaoyu completes her entry at 1500.
 			{Action: combat.Light},                 // Temporary max HP expires during this attack.
 			{Action: combat.Switch, Slot: &lily},
 			{Action: combat.Switch, Slot: &xiaoyu}, // Both handoff skills are on cooldown.
@@ -55,7 +55,7 @@ func TestFarmingTimeSnapshotsHealthOnCompletedHandoffs(t *testing.T) {
 		slot, time int
 		action     combat.Action
 		amount     float64
-	}{{lily, 500, combat.Exit, lilyShield}, {xiaoyu, 1000, combat.Enter, xiaoyuShield}} {
+	}{{lily, 500, combat.Exit, lilyShield}, {xiaoyu, 1500, combat.Enter, xiaoyuShield}} {
 		s := shields[i]
 		if s.Slot != want.slot || s.Action != want.action || s.TimeMS != want.time ||
 			s.Target == nil || *s.Target != combat.Team || math.Abs(s.Value-want.amount) > 1e-8 {

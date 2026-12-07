@@ -39,7 +39,7 @@ func (card) Plan(_ combat.Context, action combat.Action, step int) combat.Move {
 			c.Buff(combat.Team, "不屈之心", "windDamage", windBonus, willMS)
 		}}
 	case combat.Ultimate:
-		return combat.Move{Name: "绝境高墙", DurationMS: 0, Apply: func(c combat.Context) {
+		return combat.Move{Name: "绝境高墙", DurationMS: combat.Missing, Apply: func(c combat.Context) {
 			// 木桩承受完整攻击，结算技能说明的印记上限。
 			c.Hit("绝境高墙", "wind", c.Ratio("ultimate"))
 			c.AddMarks("wind", 3)
@@ -47,7 +47,7 @@ func (card) Plan(_ combat.Context, action combat.Action, step int) combat.Move {
 		}}
 	case combat.Exit:
 		// 离场交接即时生效。木桩不攻击，因此守护和意志都不会自行产生反击伤害。
-		return combat.Move{Name: "骑士加护", DurationMS: 0, CooldownMS: guardCooldownMS, Apply: func(c combat.Context) {
+		return combat.Move{Name: "骑士加护", CooldownMS: guardCooldownMS, Apply: func(c combat.Context) {
 			c.Buff(combat.Team, "守护", "damageReduction", c.Ratio("guard"), guardMS)
 		}}
 	default:

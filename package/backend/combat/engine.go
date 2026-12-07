@@ -131,8 +131,7 @@ func (s *simulation) plan(slot int, kind Action) (frame, Move, Availability) {
 	a := s.team[slot]
 	ctx := frame{s, slot, -1, kind}
 	if kind == Kibo {
-		// An empty slot still accepts the independent input. The phase-one
-		// roster has no concrete Kibo yet.
+		// An empty slot still accepts the independent input.
 		m := Move{Name: "奇波技能", Apply: func(Context) {}}
 		for i, gear := range a.equipment {
 			if gear.category == Kibos {
@@ -165,9 +164,20 @@ func (s *simulation) plan(slot int, kind Action) (frame, Move, Availability) {
 	return ctx, m, Availability{Ready: true}
 }
 func (s *simulation) perform(ctx frame, m Move) {
+	effect := ctx
+	if m.DamageAction != "" {
+		effect.action = m.DamageAction
+	}
 	ms := m.DurationMS
-	if ms < 0 {
+	switch {
+	case ctx.action == Exit:
+		ms = 0
+	case ctx.action == Enter:
+		ms = 1000
+	case ms < 0 && effect.action == Light:
 		ms = 500
+	case ms < 0:
+		ms = 1000
 	}
 	s.emit(Event{Kind: "start", Slot: ctx.owner, Action: ctx.action, Name: m.Name})
 	s.advance(s.now + ms)
@@ -176,10 +186,6 @@ func (s *simulation) perform(ctx frame, m Move) {
 		a.energy = max(0, a.energy-a.def.Parameters["ultimateEnergy"])
 	}
 	s.team[ctx.owner].ready[ctx.action] = s.now + m.CooldownMS
-	effect := ctx
-	if m.DamageAction != "" {
-		effect.action = m.DamageAction
-	}
 	m.Apply(effect)
 	s.emit(Event{Kind: "action", Slot: ctx.owner, Action: ctx.action, DamageAction: m.DamageAction, Name: m.Name})
 }
@@ -197,13 +203,13 @@ func (s *simulation) input(in Input) error {
 		if *in.Slot == s.active {
 			return nil
 		}
-		if s.started {
-			s.automatic(s.active, Exit)
-		}
+		outgoing := s.active
 		s.active = *in.Slot
 		s.last, s.step = "", 0
 		s.emit(Event{Kind: "switch", Slot: s.active, Action: Switch})
 		if s.started {
+			// Both handoff skills start on the same tick with the new slot active.
+			s.automatic(outgoing, Exit)
 			s.automatic(s.active, Enter)
 		}
 		return nil

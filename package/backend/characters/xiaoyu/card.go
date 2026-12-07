@@ -78,7 +78,7 @@ func (c *card) Plan(ctx combat.Context, action combat.Action, _ int) combat.Move
 		}
 		return c.light(bonded)
 	case combat.Skill:
-		return combat.Move{Name: "落花影", DurationMS: -1, CooldownMS: skillCooldown, Apply: func(ctx combat.Context) {
+		return combat.Move{Name: "落花影", DurationMS: combat.Missing, CooldownMS: skillCooldown, Apply: func(ctx combat.Context) {
 			c.resetChain()
 			ctx.Hit("落花影", "wind", ctx.Ratio("skill"))
 			ctx.GainEnergy(skillEnergy)
@@ -86,7 +86,7 @@ func (c *card) Plan(ctx combat.Context, action combat.Action, _ int) combat.Move
 			c.branchFrom = combat.Skill
 		}}
 	case combat.Ultimate:
-		return combat.Move{Name: "世间缘", DurationMS: 0, Apply: func(ctx combat.Context) {
+		return combat.Move{Name: "世间缘", DurationMS: combat.Missing, Apply: func(ctx combat.Context) {
 			ctx.Hit("世间缘", "wind", ctx.Ratio("ultimate"))
 			consume(ctx, "wind", 3)
 			consume(ctx, "light", 3)
@@ -96,7 +96,7 @@ func (c *card) Plan(ctx combat.Context, action combat.Action, _ int) combat.Move
 			c.stackJade(ctx)
 		}}
 	case combat.Enter:
-		return combat.Move{Name: "驭仙风", DurationMS: -1, CooldownMS: enterCooldown, Apply: func(ctx combat.Context) {
+		return combat.Move{Name: "驭仙风", CooldownMS: enterCooldown, Apply: func(ctx combat.Context) {
 			c.resetChain()
 			ctx.Hit("驭仙风", "wind", ctx.Ratio("enter"))
 			ctx.GainEnergy(enterEnergy)
@@ -120,7 +120,7 @@ func (c *card) light(bonded bool) combat.Move {
 		share = bondLightShares[stage-1]
 	}
 	name := fmt.Sprintf("%s·%d", label, stage)
-	return combat.Move{Name: name, DurationMS: -1, Apply: func(ctx combat.Context) {
+	return combat.Move{Name: name, DurationMS: combat.Missing, Apply: func(ctx combat.Context) {
 		ctx.Hit(name, "wind", ctx.Ratio(key)*share)
 		ctx.GainEnergy(energy[stage-1])
 		c.resetChain()
@@ -146,7 +146,7 @@ func (c *card) heavy(bonded bool) combat.Move {
 		key, name = "bondHeavy", "强化重击"
 		energy = bondHeavyEnergy
 	}
-	return combat.Move{Name: name, DurationMS: -1, Apply: func(ctx combat.Context) {
+	return combat.Move{Name: name, DurationMS: combat.Missing, Apply: func(ctx combat.Context) {
 		ctx.Hit(name, "wind", ctx.Ratio(key))
 		ctx.GainEnergy(energy)
 		c.resetChain()
@@ -165,7 +165,7 @@ func (c *card) special(bonded bool) combat.Move {
 		energy = bondSpecialEnergy
 	}
 	fromSkill := c.branchFrom == combat.Skill || c.branchFrom == combat.Ultimate
-	return combat.Move{Name: name, DurationMS: -1, DamageAction: combat.Heavy, Apply: func(ctx combat.Context) {
+	return combat.Move{Name: name, DurationMS: combat.Missing, DamageAction: combat.Heavy, Apply: func(ctx combat.Context) {
 		ctx.Hit(name, "wind", ctx.Ratio(key))
 		ctx.GainEnergy(energy)
 		consume(ctx, "wind", 1)
