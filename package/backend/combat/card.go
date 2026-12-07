@@ -13,9 +13,11 @@ func Value(n, fallback float64) float64 {
 
 type Stats struct {
 	Attack     float64 `json:"attack"`
+	AttackPct  float64 `json:"attackPct,omitempty"`
 	HP         float64 `json:"hp"`
 	HPPct      float64 `json:"hpPct,omitempty"`
 	Defense    float64 `json:"defense"`
+	BreakPower float64 `json:"breakPower,omitempty"`
 	Strength   float64 `json:"strength"`
 	CritRate   float64 `json:"critRate"`
 	CritDamage float64 `json:"critDamage"`
@@ -108,6 +110,7 @@ type Context interface {
 	RemoveBuff(target int, id string)
 	HasBuff(target int, id string) bool
 	Marks(element string) int
+	TotalMarks() int
 	AddMarks(element string, count int)
 	ConsumeMarks(element string, count int) int
 	Hit(name, element string, ratio float64) // normal attack scaling; inherits action kind
@@ -132,8 +135,10 @@ type Event struct {
 	Name         string  `json:"name,omitempty"`
 	Element      string  `json:"element,omitempty"`
 	Value        float64 `json:"value,omitempty"`
-	Target       *int    `json:"target,omitempty"`
-	DurationMS   int     `json:"durationMs,omitempty"`
+	// CritChance is the probability used for this ordinary hit's expected damage.
+	CritChance float64 `json:"critChance,omitempty"`
+	Target     *int    `json:"target,omitempty"`
+	DurationMS int     `json:"durationMs,omitempty"`
 }
 
 // EffectiveAction follows the executed move for inputs that produce a derived attack.

@@ -30,26 +30,43 @@ func TestBuiltInSpiritCatalogAndSelections(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &view); err != nil {
 		t.Fatal(err)
 	}
-	if w.Code != 200 || len(view.Spirits) != 3 {
-		t.Fatalf("status %d, spirits %v", w.Code, view.Spirits)
+	gold := []string{
+		"accumulation", "arrowedge", "bluesky", "catchsparkle", "chargetime", "cleanup", "demolitionking",
+		"dreampledge", "flowerdance", "forestball", "fullswing", "impatience", "kitchensecret", "moonritual",
+		"nightlonging", "nightowl", "onslaughtduel", "rebirth", "spiritcall", "surgingwaves", "training",
 	}
-	for i, id := range []string{"farmingtime", "flowerdance", "futurestar"} {
-		entry := view.Spirits[i]
-		if entry.ID != id || entry.Rarity == "" || len(entry.Parameters) == 0 ||
+	if w.Code != http.StatusOK {
+		t.Fatalf("catalog status %d", w.Code)
+	}
+	var goldIDs, purpleIDs []string
+	for _, entry := range view.Spirits {
+		switch entry.Rarity {
+		case "金色":
+			goldIDs = append(goldIDs, entry.ID)
+		case "紫色":
+			purpleIDs = append(purpleIDs, entry.ID)
+		}
+		if len(entry.Parameters) == 0 ||
 			len(entry.Tunings) != 1 || entry.Tunings[0] != 0 {
 			t.Fatalf("incomplete catalog entry: %+v", entry)
 		}
 		for _, level := range []int{1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100} {
-			if entry.Levels[level].HP <= 0 {
-				t.Errorf("%s missing level %d", id, level)
+			stats := entry.Levels[level]
+			if stats.HP <= 0 || stats.Attack <= 0 || stats.Defense <= 0 {
+				t.Errorf("%s missing level %d", entry.ID, level)
 			}
 		}
+	}
+	if !slices.Equal(goldIDs, gold) || !slices.Equal(purpleIDs, []string{"farmingtime", "futurestar"}) {
+		t.Fatalf("unexpected spirit IDs: gold %v, purple %v", goldIDs, purpleIDs)
 	}
 	for _, tc := range []struct {
 		spirit string
 		status int
 	}{
 		{`{"id":"flowerdance"}`, 200},
+		{`{"id":"surgingwaves","level":90}`, 200},
+		{`{"id":"cleanup","level":5}`, 422},
 		{`{"id":"futurestar","level":100,"tuning":0}`, 200},
 		{`{"id":"farmingtime","level":17}`, 422},
 		{`{"id":"flowerdance","tuning":1}`, 422},

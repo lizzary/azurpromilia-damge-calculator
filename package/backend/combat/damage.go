@@ -25,6 +25,7 @@ func (c frame) damage(name, element, stat string, ratio float64, overload bool) 
 	}
 	amount := max(0, ratio) * c.SourceStat(stat)
 	kind := "damage"
+	critChance := 0.0
 	if element != "true" {
 		g := float64(500 + 5*c.Level())
 		defense := max(0, (c.Stat(Enemy, "defense")-c.bonus(targetOfBuffs, "penetration"))*(1-c.bonus(targetOfBuffs, "penetrationPct")))
@@ -40,16 +41,18 @@ func (c frame) damage(name, element, stat string, ratio float64, overload bool) 
 			amount *= 1 + c.bonus(targetOfBuffs, "finalOverloadDamage")
 			amount *= (1 + strength/100) * (1 + min(1, max(0, c.SourceStat("overloadCrit"))))
 		} else {
-			actionStat := string(c.action) + "Damage"
+			actionKey := string(c.action)
 			if c.action == Light {
-				actionStat = "normalDamage" // lightDamage is the 光 element.
+				actionKey = "normal" // lightDamage is the 光 element.
 			}
-			bonus += c.bonus(targetOfBuffs, actionStat)
-			amount *= 1 + min(1, max(0, c.SourceStat("critRate")))*(c.SourceStat("critDamage")-1)
+			bonus += c.bonus(targetOfBuffs, actionKey+"Damage")
+			critChance = min(1, max(0, c.SourceStat("critRate")+c.bonus(targetOfBuffs, actionKey+"CritRate")))
+			critDamage := c.SourceStat("critDamage") + c.bonus(targetOfBuffs, actionKey+"CritDamage")
+			amount *= 1 + critChance*(critDamage-1)
 		}
 		amount *= 1 + bonus
 	}
 	c.result.TotalDamage += amount
 	c.result.Members[c.owner].Damage += amount
-	c.emit(Event{Kind: kind, Name: name, Slot: c.owner, Action: c.action, Element: element, Value: amount})
+	c.emit(Event{Kind: kind, Name: name, Slot: c.owner, Action: c.action, Element: element, Value: amount, CritChance: critChance})
 }

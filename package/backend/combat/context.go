@@ -175,6 +175,10 @@ func panel(base Stats, key string, character bool) float64 {
 	switch key {
 	case "attack":
 		n = Value(base.Attack, 0)
+	case "attackPct":
+		n = Value(base.AttackPct, 0)
+	case "breakPower":
+		n = Value(base.BreakPower, 0)
 	case "hp":
 		n = Value(base.HP, 0)
 	case "hpPct":
@@ -200,6 +204,13 @@ func panel(base Stats, key string, character bool) float64 {
 }
 
 func (c frame) Marks(element string) int { return len(c.marks[element]) }
+func (c frame) TotalMarks() int {
+	count := 0
+	for _, stacks := range c.marks {
+		count += len(stacks)
+	}
+	return count
+}
 func (c frame) AddMarks(element string, count int) {
 	n := min(count, 5-c.Marks(element))
 	if n <= 0 {
