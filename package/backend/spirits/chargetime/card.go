@@ -8,7 +8,7 @@ import (
 type card struct{ public.Passive }
 
 func (*card) OnEvent(c combat.Context, e combat.Event) {
-	if e.Slot != c.Owner() {
+	if e.Slot != c.Owner() || e.Action == combat.Kibo {
 		return
 	}
 	if e.Kind == "action" && e.Action == combat.Enter {

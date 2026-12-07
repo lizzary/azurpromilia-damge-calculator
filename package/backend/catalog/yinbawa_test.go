@@ -24,6 +24,9 @@ func (yinbawaTestCharacter) Plan(_ combat.Context, action combat.Action, _ int) 
 
 func TestYinbawaEnergyAfterSwitchAndRecast(t *testing.T) {
 	r := catalog.New()
+	frog := r.Accessories[combat.Kibos]["yinbawa"]
+	frog.Definition.Levels = map[int]combat.Stats{90: {HP: 1000}}
+	r.Accessories[combat.Kibos]["yinbawa"] = frog
 	var req combat.Request
 	for _, d := range []combat.Definition{
 		{ID: "first", Element: "wind"}, {ID: "second", Element: "wood", SecondaryElement: "wind"},
@@ -60,6 +63,30 @@ func TestYinbawaEnergyAfterSwitchAndRecast(t *testing.T) {
 			t.Fatalf("at %d ms: time %d, marks %v, active %d", point.timeMS, got.DurationMS, got.Marks, got.Active)
 		}
 		wantEnergy := 1.6*1.004 + float64(point.newTicks)*1.6*1.008
+		ticks, finales := 0, 0
+		for _, event := range got.Events {
+			if event.Kind != "heal" {
+				continue
+			}
+			if event.Slot != third || event.Target == nil || *event.Target != combat.Team {
+				t.Fatal(event)
+			}
+			switch event.Name {
+			case "风暴音域":
+				ticks++
+				if event.Value != 33 {
+					t.Fatal(event)
+				}
+			case "风暴音域·终曲":
+				finales++
+				if event.TimeMS != 6500 || event.Value != 70 {
+					t.Fatal(event)
+				}
+			}
+		}
+		if ticks != 1+point.newTicks || finales != point.newTicks/5 {
+			t.Errorf("at %d ms: %d heals, %d finales", point.timeMS, ticks, finales)
+		}
 		if math.Abs(got.Members[first].Energy-wantEnergy) > 1e-9 || math.Abs(got.Members[second].Energy-wantEnergy) > 1e-9 || got.Members[third].Energy != 0 {
 			t.Errorf("at %d ms: energy %v, want %.6f for both wind allies and zero for the caster", point.timeMS, got.Members, wantEnergy)
 		}

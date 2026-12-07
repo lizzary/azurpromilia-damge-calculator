@@ -11,7 +11,7 @@ type card struct {
 }
 
 func (s *card) OnEvent(c combat.Context, e combat.Event) {
-	if e.Kind != "markConsumed" || e.Slot != c.Owner() {
+	if e.Kind != "markConsumed" || e.Action == combat.Kibo || e.Slot != c.Owner() {
 		return
 	}
 	s.remainder += int(e.Value)

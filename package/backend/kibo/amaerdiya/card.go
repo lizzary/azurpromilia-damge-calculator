@@ -5,7 +5,7 @@ import (
 	"azurpromilia/kibo/public"
 )
 
-var Kibo = public.Active(definition, skillName, cast)
+var Kibo = public.ActiveMove(definition, combat.Move{Name: skillName, Apply: cast, Healing: true})
 
 func cast(c combat.Context) {
 	bonus := baseBonus + c.Ratio("extraDamageCap")

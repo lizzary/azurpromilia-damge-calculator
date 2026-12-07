@@ -19,7 +19,12 @@ func Active(def combat.Definition, name string, cast func(combat.Context)) comba
 	if cast == nil {
 		cast = func(combat.Context) {}
 	}
-	skill := activeSkill{combat.Move{Name: name, Apply: cast}}
+	return ActiveMove(def, combat.Move{Name: name, Apply: cast})
+}
+
+// ActiveMove also carries move metadata such as a healing skill's action flag.
+func ActiveMove(def combat.Definition, move combat.Move) combat.Accessory {
+	skill := activeSkill{move}
 	return combat.Accessory{
 		Definition: def, SourceStages: SourceStages(),
 		New: func(combat.Attachment) combat.Card { return skill },

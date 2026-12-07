@@ -42,9 +42,9 @@ func TestPhase51GoldSpiritRotations(t *testing.T) {
 		damage  [3]float64
 		total   float64
 	}{
-		{[3]string{"accumulation", "rebirth", "training"}, [3]float64{9061.57, 2998.05, 32783.53}, 44843.15},
-		{[3]string{"fullswing", "forestball", "nightlonging"}, [3]float64{8566.25, 3200.46, 35249.65}, 47016.36},
-		{[3]string{"kitchensecret", "arrowedge", "surgingwaves"}, [3]float64{8284.37, 2967.92, 27238.70}, 38490.99},
+		{[3]string{"accumulation", "rebirth", "training"}, [3]float64{9061.57, 3109.37, 32792.02}, 44962.96},
+		{[3]string{"fullswing", "forestball", "nightlonging"}, [3]float64{8566.25, 3319.98, 35258.06}, 47144.30},
+		{[3]string{"kitchensecret", "arrowedge", "surgingwaves"}, [3]float64{8284.37, 3077.84, 27246.23}, 38608.44},
 	} {
 		req := phase51Rotation()
 		var picks [3]string

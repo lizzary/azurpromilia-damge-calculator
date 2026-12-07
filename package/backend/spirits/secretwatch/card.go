@@ -10,7 +10,7 @@ type card struct {
 }
 
 func (*card) OnEvent(c combat.Context, e combat.Event) {
-	if e.Slot != c.Owner() || e.Kind != "heal" || e.Target == nil || e.Value <= 0 {
+	if e.Kind != "heal" || e.Action == combat.Kibo || e.Slot != c.Owner() || e.Target == nil || e.Value <= 0 {
 		return
 	}
 	if *e.Target == combat.Team {

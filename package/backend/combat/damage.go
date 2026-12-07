@@ -43,7 +43,7 @@ func (c frame) damage(name, element, stat string, ratio float64, overload bool) 
 		amount *= 1 + elementBonus + c.bonus(Enemy, element+"Vulnerability") + c.bonus(Enemy, "allElementVulnerability")
 		if overload {
 			kind = "overload"
-			bonus += c.bonus(targetOfBuffs, "overloadDamage")
+			bonus += c.bonus(targetOfBuffs, "overloadDamage") + c.bonus(targetOfBuffs, element+"OverloadDamage")
 			amount *= 1 + c.bonus(targetOfBuffs, "finalOverloadDamage")
 			amount *= (1 + strength/100) * (1 + min(1, max(0, c.SourceStat("overloadCrit"))))
 		} else {

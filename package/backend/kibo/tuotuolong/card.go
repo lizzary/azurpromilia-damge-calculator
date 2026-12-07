@@ -14,6 +14,10 @@ var Kibo = combat.Accessory{
 
 type card struct{}
 
+func (card) Equip(c combat.Context, _ combat.Build) {
+	c.Buff(combat.Team, "折光表皮", "lightOverloadDamage", lightOverloadBonus, combat.Permanent)
+}
+
 func (card) Plan(_ combat.Context, action combat.Action, _ int) combat.Move {
 	if action != combat.Kibo {
 		return combat.Move{}

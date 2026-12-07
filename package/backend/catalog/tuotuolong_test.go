@@ -21,10 +21,13 @@ func TestTuotuolongAttackBonusBySkillLevel(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(got.Buffs) != 1 || got.TotalDamage != 0 || got.DurationMS != 0 || got.Marks["light"] != 1 {
+		if len(got.Buffs) != 2 || got.TotalDamage != 0 || got.DurationMS != 0 || got.Marks["light"] != 1 {
 			t.Fatalf("Lv%d cast: %+v", level, got)
 		}
-		b := got.Buffs[0]
+		passive, b := got.Buffs[0], got.Buffs[1]
+		if passive.Target != combat.Team || passive.Stat != "lightOverloadDamage" || passive.Amount != .22 || passive.EndMS != combat.Permanent {
+			t.Errorf("折光表皮: %+v", passive)
+		}
 		if b.Target != combat.Team || b.Stat != "attackPct" || math.Abs(b.Amount-want) > 1e-9 || b.EndMS != 8000 {
 			t.Errorf("Lv%d buff: %+v, want %.3f for 8000 ms", level, b, want)
 		}

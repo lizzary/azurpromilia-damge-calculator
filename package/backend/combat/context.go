@@ -1,6 +1,9 @@
 package combat
 
-import "slices"
+import (
+	"math"
+	"slices"
+)
 
 // A frame binds a callback to its originating card, even across a character switch.
 type frame struct {
@@ -154,7 +157,8 @@ func (c frame) StackBuff(target int, id, stat string, perStack float64, maxStack
 	amount := perStack
 	for _, b := range c.buffs {
 		if b.Target == target && b.ID == id && b.Stat == stat && b.activeAt(c.now) {
-			amount = min(b.Amount+perStack, float64(maxStacks)*perStack)
+			cap := float64(maxStacks) * math.Abs(perStack)
+			amount = math.Copysign(min(math.Abs(b.Amount+perStack), cap), perStack)
 			break
 		}
 	}

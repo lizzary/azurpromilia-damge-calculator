@@ -16,7 +16,7 @@ func (k *card) Plan(_ combat.Context, action combat.Action, _ int) combat.Move {
 	if action != combat.Kibo {
 		return combat.Move{}
 	}
-	return combat.Move{Name: skillName, Apply: k.cast}
+	return combat.Move{Name: skillName, Apply: k.cast, Healing: true}
 }
 
 func (k *card) cast(c combat.Context) {

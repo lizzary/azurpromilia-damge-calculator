@@ -11,7 +11,7 @@ import (
 func TestPhase42KataruAnaisStarbornDamage(t *testing.T) {
 	// 先按一级文案和装配后的 90 级面板逐段计算，保留两位小数。
 	// 卡塔露 Q/E 的 875% 取防御162；超限与反击取攻击603×1.034。
-	// 艾妮丝 E 吃13.8%队攻，后续再加8%；Q消耗光印打出40%超限和30%真伤。
+	// 艾妮丝 E 吃13.8%队攻，后续再加8%；Q的40%光超限再享受22%增伤，30%真伤按当时攻击结算。
 	// 星临者 E 吃16%队攻，后续再加5.4%；辉映把木桩有效防御降至855。
 	for _, tc := range []struct {
 		id, kibo, spirit string
@@ -20,7 +20,7 @@ func TestPhase42KataruAnaisStarbornDamage(t *testing.T) {
 		want             float64
 	}{
 		{"kataru", "sencailingdie", "farmingtime", []combat.Action{combat.Ultimate, combat.Skill, combat.Heavy}, 5000, 1490.87},
-		{"anais", "tuotuolong", "farmingtime", []combat.Action{combat.Skill, combat.Ultimate, combat.Light, combat.Light, combat.Light, combat.Heavy}, 4500, 3946.00},
+		{"anais", "tuotuolong", "farmingtime", []combat.Action{combat.Skill, combat.Ultimate, combat.Light, combat.Light, combat.Light, combat.Heavy}, 4500, 4051.30},
 		{"starborn", "yinbawa", "futurestar", []combat.Action{combat.Skill, combat.Light, combat.Light, combat.Light, combat.Heavy, combat.Light, combat.Ultimate}, 5000, 3629.54},
 	} {
 		t.Run(tc.id, func(t *testing.T) {

@@ -189,10 +189,13 @@ func TestBuiltInKiboCatalogAndSelections(t *testing.T) {
 		t.Fatal(err)
 	}
 	ids := []string{
-		"amaerdiya", "biyulinglong", "fengyishijiu", "juedouxi", "keruixia",
-		"kukuerke", "leiguanmao", "liaoyanchilong", "menghuajiuwei", "qieyingzhiyi",
-		"rongxinbulini", "sencailingdie", "tiezongbazhu", "tuotuolong", "xingyunyiou",
-		"yanzongbazhu", "yinbawa",
+		"amaerdiya", "biyulinglong", "dianjutang", "fengyishijiu", "heibaiwuan",
+		"jingjingying", "juedouxi", "keruixia", "kukuerke", "leiguanmao",
+		"liaoyanchilong", "lierankuangsha", "liuguangjinmiexingmiao", "liyahu", "luoxingmao",
+		"luoyilai", "menghuajiuwei", "mokongqiu", "qieyingzhiyi", "rongxinbulini",
+		"sanjiaoxi", "sencailingdie", "senfufu", "sirong", "suibingtu",
+		"tiezongbazhu", "tingyushou", "tuotuolong", "xingyunyiou", "yanzongbazhu",
+		"yinbawa", "zuanshanxi",
 	}
 	if w.Code != http.StatusOK || len(view.Kibo) != len(ids) {
 		t.Fatalf("catalog status %d, Kibo count %d", w.Code, len(view.Kibo))
@@ -238,7 +241,9 @@ func TestBuiltInKiboCatalogAndSelections(t *testing.T) {
 			if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 				t.Fatal(err)
 			}
-			if len(got.Buffs) != 1 || math.Abs(got.Buffs[0].Amount-tc.attackBonus) > 1e-9 {
+			if !slices.ContainsFunc(got.Buffs, func(b combat.BuffState) bool {
+				return b.ID == "震地回响" && math.Abs(b.Amount-tc.attackBonus) <= 1e-9
+			}) {
 				t.Errorf("%s: unexpected buffs %+v", tc.kibo, got.Buffs)
 			}
 		}

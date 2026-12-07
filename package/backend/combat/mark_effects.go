@@ -37,7 +37,11 @@ func (c frame) applyConsumedMarks(element string, count int) {
 			})
 		}
 	case "thunder":
-		c.Buff(c.owner, "雷超限", "penetrationPct", .003*n, duration)
+		target := c.owner
+		if c.partner() != nil {
+			target = KiboTarget(c.owner)
+		}
+		c.Buff(target, "雷超限", "penetrationPct", .003*n, duration)
 	case "ice":
 		c.Buff(Enemy, "冰超限", "frozen", 1, 2500+500*count)
 	case "water":
@@ -49,7 +53,9 @@ func (c frame) applyConsumedMarks(element string, count int) {
 	case "wood":
 		c.Buff(Team, "木超限", "strengthPct", .03*n, duration)
 	case "light":
-		c.Hit("光超限·真实伤害", "true", .30*n)
+		if c.partner() == nil {
+			c.Hit("光超限·真实伤害", "true", .30*n)
+		}
 	case "wind":
 		a := c.team[c.owner]
 		a.energy = min(100, a.energy+.3*n)
