@@ -67,23 +67,29 @@ func TestSencailingdiePollenStacksRefreshAndExpire(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var pollen []float64
-	var expiredWind, expiredPollen []int
+	pollen := map[int][]float64{}
+	expiredPollen := map[int][]int{}
+	var expiredWind []int
 	for _, e := range got.Events {
 		switch {
 		case e.Action == combat.Kibo && (e.Kind == "damage" || e.Kind == "overload"):
 			t.Fatalf("unexpected Kibo damage: %+v", e)
 		case e.Kind == "buff" && e.Name == "活性磷粉":
-			pollen = append(pollen, e.Value)
+			pollen[*e.Target] = append(pollen[*e.Target], e.Value)
 		case e.Kind == "buffExpired" && e.Name == "活性磷粉":
-			expiredPollen = append(expiredPollen, e.TimeMS)
+			expiredPollen[*e.Target] = append(expiredPollen[*e.Target], e.TimeMS)
 		case e.Kind == "buffExpired" && e.Name == "幻惑之风":
 			expiredWind = append(expiredWind, e.TimeMS)
 		}
 	}
 	want := []float64{.034, .068, .102, .136, .17, .204, .204, .034}
-	if !slices.EqualFunc(pollen, want, func(a, b float64) bool { return math.Abs(a-b) < 1e-9 }) ||
-		!slices.Equal(expiredWind, []int{16500}) || !slices.Equal(expiredPollen, []int{30500}) {
-		t.Fatalf("pollen %v, expired wind %v, expired pollen %v", pollen, expiredWind, expiredPollen)
+	if !slices.Equal(expiredWind, []int{16500}) {
+		t.Errorf("expired wind %v", expiredWind)
+	}
+	for _, target := range []int{0, combat.KiboTarget(0)} {
+		if !slices.EqualFunc(pollen[target], want, func(a, b float64) bool { return math.Abs(a-b) < 1e-9 }) ||
+			!slices.Equal(expiredPollen[target], []int{30500}) {
+			t.Errorf("target %d: pollen %v, expired %v", target, pollen[target], expiredPollen[target])
+		}
 	}
 }

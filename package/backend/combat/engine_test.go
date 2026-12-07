@@ -52,6 +52,43 @@ func run(t *testing.T, r Registry, team []Build, actions []Input) Result {
 	return result
 }
 
+func TestKiboSelfBuffsUseThePartnerPanel(t *testing.T) {
+	r := fixture()
+	r.Accessories = map[Category]map[string]Accessory{Kibos: {
+		"partner": {
+			Definition: Definition{Levels: map[int]Stats{90: {Attack: 200}}},
+			New: func(Attachment) Card {
+				return testCard(func(_ Context, _ Action, _ int) Move {
+					return Move{Apply: func(c Context) {
+						self := KiboTarget(c.Owner())
+						c.Buff(Team, "team attack", "attackPct", .10, Permanent)
+						c.Buff(Team, "partner damage", "kiboDamage", .20, Permanent)
+						c.Buff(self, "self attack", "attackPct", .50, Permanent)
+						c.Buff(self, "skill bonus", "kiboSkillDamage", .30, Permanent)
+						c.Hit("partner skill", "wind", 1)
+						c.HitAs(Light, "partner light", "wind", 1)
+					}}
+				})
+			},
+		},
+	}}
+	result := run(t, r, []Build{{ID: "a", Kibo: &Attachment{ID: "partner", Level: 90}}}, inputs(Kibo, Light))
+	// The partner hits with 320 attack. Only its active skill gets the 30% skill bonus.
+	// The character has 110 attack, 50% crit chance and 2x critical damage.
+	want := map[string]float64{"partner skill": 240, "partner light": 192, "light": 82.5}
+	for _, e := range result.Events {
+		if e.Kind == "damage" {
+			if expected, ok := want[e.Name]; !ok || math.Abs(e.Value-expected) > 1e-9 {
+				t.Errorf("%s damage %g, want %g", e.Name, e.Value, expected)
+			}
+			delete(want, e.Name)
+		}
+	}
+	if len(want) != 0 {
+		t.Fatalf("missing hits: %v", want)
+	}
+}
+
 func TestSwitchActivatesIncomingSlotAtExit(t *testing.T) {
 	r := fixture()
 	addHandoff := func(id string, action Action, duration int) {

@@ -21,7 +21,7 @@ func (c frame) Overload(name, element string, ratio float64) {
 func (c frame) damage(name, element, stat string, ratio float64, overload bool) {
 	targetOfBuffs := c.owner
 	if c.partner() != nil {
-		targetOfBuffs = Team
+		targetOfBuffs = KiboTarget(c.owner)
 	}
 	amount := max(0, ratio) * c.SourceStat(stat)
 	kind := "damage"
@@ -50,6 +50,8 @@ func (c frame) damage(name, element, stat string, ratio float64, overload bool) 
 			actionKey := string(c.action)
 			if c.action == Light {
 				actionKey = "normal" // lightDamage is the 光 element.
+			} else if c.action == Kibo {
+				actionKey = "kiboSkill" // kiboDamage already applies to all partner attacks above.
 			}
 			bonus += c.bonus(targetOfBuffs, actionKey+"Damage")
 			critChance = min(1, max(0, c.SourceStat("critRate")+c.bonus(targetOfBuffs, actionKey+"CritRate")))

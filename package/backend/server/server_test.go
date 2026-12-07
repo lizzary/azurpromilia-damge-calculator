@@ -188,7 +188,12 @@ func TestBuiltInKiboCatalogAndSelections(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &view); err != nil {
 		t.Fatal(err)
 	}
-	ids := []string{"sencailingdie", "tuotuolong", "yinbawa"}
+	ids := []string{
+		"amaerdiya", "biyulinglong", "fengyishijiu", "juedouxi", "keruixia",
+		"kukuerke", "leiguanmao", "liaoyanchilong", "menghuajiuwei", "qieyingzhiyi",
+		"rongxinbulini", "sencailingdie", "tiezongbazhu", "tuotuolong", "xingyunyiou",
+		"yanzongbazhu", "yinbawa",
+	}
 	if w.Code != http.StatusOK || len(view.Kibo) != len(ids) {
 		t.Fatalf("catalog status %d, Kibo count %d", w.Code, len(view.Kibo))
 	}

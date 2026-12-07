@@ -100,7 +100,7 @@ type Context interface {
 	TeamSize() int
 	HasKibo() bool // whether the owner's build has a Kibo partner
 	Element(slot int) string
-	HasElement(slot int, element string) bool // matches either affinity
+	HasElement(target int, element string) bool // matches either affinity of a character or KiboTarget
 	Level() int
 	SourceStat(key string) float64 // acting unit's panel; Kibo has an independent panel
 	GainEnergy(amount float64)
@@ -110,7 +110,7 @@ type Context interface {
 	BaseStat(slot int, key string) float64 // character and gear's flat panel before percentage modifiers and buffs
 	Stat(slot int, key string) float64     // attack, defense, hp, strength, critRate, critDamage
 	Buff(target int, id, stat string, amount float64, durationMS int)
-	StackBuff(target int, id, stat string, perStack float64, maxStacks, durationMS int)
+	StackBuff(target int, id, stat string, perStack float64, maxStacks, durationMS int) float64
 	RemoveBuff(target int, id string)
 	HasBuff(target int, id string) bool
 	Marks(element string) int
@@ -130,6 +130,9 @@ type Context interface {
 // Team and Enemy are valid buff targets. Slot numbers inside the simulation start at zero.
 const Team = -1
 const Enemy = -2
+
+// KiboTarget identifies a partner separately from its character in buff events.
+func KiboTarget(slot int) int { return -3 - slot }
 
 type Event struct {
 	TimeMS       int     `json:"timeMs"`

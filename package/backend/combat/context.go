@@ -25,9 +25,28 @@ func (c frame) Active() int             { return c.active }
 func (c frame) TeamSize() int           { return len(c.team) }
 func (c frame) HasKibo() bool           { return c.team[c.owner].build.Kibo != nil }
 func (c frame) Element(slot int) string { return c.team[slot].def.Element }
-func (c frame) HasElement(slot int, element string) bool {
-	d := c.team[slot].def
-	return element != "" && (element == d.Element || element == d.SecondaryElement)
+func (c frame) HasElement(target int, element string) bool {
+	matches := func(d Definition) bool {
+		return element != "" && (element == d.Element || element == d.SecondaryElement)
+	}
+	if target >= 0 {
+		return matches(c.team[target].def)
+	}
+	k := c.targetKibo(target)
+	return k != nil && matches(k.def)
+}
+
+func (c frame) targetKibo(target int) *equipped {
+	slot := KiboTarget(0) - target
+	if slot >= 0 && slot < len(c.team) {
+		for i := range c.team[slot].equipment {
+			g := &c.team[slot].equipment[i]
+			if g.category == Kibos {
+				return g
+			}
+		}
+	}
+	return nil
 }
 func (c frame) partner() *equipped {
 	a := c.team[c.owner]
@@ -43,9 +62,8 @@ func (c frame) Level() int {
 	return c.team[c.owner].build.Level
 }
 func (c frame) SourceStat(key string) float64 {
-	if k := c.partner(); k != nil {
-		base := panel(k.def.Levels[k.level], key, true)
-		return base*(1+c.bonus(Team, key+"Pct")) + c.bonus(Team, key)
+	if c.partner() != nil {
+		return c.Stat(KiboTarget(c.owner), key)
 	}
 	return c.Stat(c.owner, key)
 }
@@ -131,8 +149,8 @@ const Permanent = -2
 
 func (b BuffState) activeAt(ms int) bool { return b.EndMS == Permanent || b.EndMS > ms }
 
-// StackBuff adds a layer to a shared, refreshable effect on the given target.
-func (c frame) StackBuff(target int, id, stat string, perStack float64, maxStacks, durationMS int) {
+// StackBuff adds a layer to a shared, refreshable effect and returns the new amount.
+func (c frame) StackBuff(target int, id, stat string, perStack float64, maxStacks, durationMS int) float64 {
 	amount := perStack
 	for _, b := range c.buffs {
 		if b.Target == target && b.ID == id && b.Stat == stat && b.activeAt(c.now) {
@@ -141,6 +159,7 @@ func (c frame) StackBuff(target int, id, stat string, perStack float64, maxStack
 		}
 	}
 	c.Buff(target, id, stat, amount, durationMS)
+	return amount
 }
 
 func (c frame) Buff(target int, id, stat string, amount float64, duration int) {
@@ -182,7 +201,7 @@ func (c frame) bonus(slot int, stat string) float64 {
 		sum = c.heldMarkBonus(stat)
 	}
 	for _, b := range c.buffs {
-		if (b.Target == slot || slot >= 0 && b.Target == Team) && b.Stat == stat && b.activeAt(c.now) {
+		if (b.Target == slot || slot != Enemy && b.Target == Team) && b.Stat == stat && b.activeAt(c.now) {
 			sum += b.Amount
 		}
 	}
@@ -198,6 +217,12 @@ func (c frame) Stat(slot int, key string) float64 {
 	return c.BaseStat(slot, key)*(1+c.BaseStat(slot, key+"Pct")+c.bonus(slot, key+"Pct")) + c.bonus(slot, key)
 }
 func (c frame) BaseStat(slot int, key string) float64 {
+	if slot <= KiboTarget(0) {
+		if k := c.targetKibo(slot); k != nil {
+			return panel(k.def.Levels[k.level], key, true)
+		}
+		return 0
+	}
 	a := c.team[slot]
 	n := panel(a.def.Levels[a.build.Level], key, true)
 	for _, g := range a.equipment {
