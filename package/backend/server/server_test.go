@@ -80,6 +80,76 @@ func TestCatalog(t *testing.T) {
 	}
 }
 
+func TestPhase41CharactersInHTTPCatalog(t *testing.T) {
+	w := httptest.NewRecorder()
+	New(catalog.New(), nil).ServeHTTP(w, httptest.NewRequest("GET", "/api/catalog", nil))
+	var catalog catalogView
+	if err := json.Unmarshal(w.Body.Bytes(), &catalog); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"peipei": "佩佩", "lanxiangzi": "兰香子", "ruby": "红宝石",
+		"metsa": "米砂", "abby": "阿比", "luruka": "璐璐卡",
+		"morwyn": "末音", "shalle": "夏儿", "faridah": "法兰塔",
+	}
+	for _, card := range catalog.Characters {
+		name, ok := want[card.ID]
+		if !ok {
+			continue
+		}
+		delete(want, card.ID)
+		if card.Name != name || card.Element == "" || card.Role == "" || !slices.Equal(card.Tunings, []int{0}) {
+			t.Errorf("%s: incomplete character identity", card.ID)
+		}
+		for _, level := range []int{1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100} {
+			if _, ok := card.Levels[level]; !ok {
+				t.Errorf("%s: missing panel at level %d", card.ID, level)
+			}
+		}
+		for _, key := range []string{"light", "skill", "ultimate"} {
+			if len(card.Skills[key]) != 12 {
+				t.Errorf("%s: incomplete %s progression", card.ID, key)
+			}
+		}
+	}
+	if len(want) != 0 {
+		t.Fatalf("characters missing from /api/catalog: %v", want)
+	}
+}
+
+func TestSimulateSharedPursuitAcrossCharacters(t *testing.T) {
+	// Faridah spends two wind marks with her ultimate. Abby returns with her
+	// entry skill and spends the party's two water marks on her derived heavy.
+	body := `{
+		"team":[
+			{"id":"abby","skills":{"light":12},"spirit":{"id":"farmingtime"},"kibo":{"id":"yinbawa"}},
+			{"id":"faridah","skills":{"ultimate":12},"spirit":{"id":"farmingtime"},"kibo":{"id":"sencailingdie"}}
+		],
+		"actions":[{"action":"skill"},{"action":"switch","slot":1},{"action":"kibo"},
+			{"action":"skill"},{"action":"ultimate"},{"action":"switch","slot":0},{"action":"heavy"}]
+	}`
+	req := httptest.NewRequest("POST", "/api/simulate", strings.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	New(catalog.New(), nil).ServeHTTP(w, req)
+	if w.Code != http.StatusOK {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	var result combat.Result
+	if err := json.Unmarshal(w.Body.Bytes(), &result); err != nil {
+		t.Fatal(err)
+	}
+	if result.DurationMS != 6000 || result.Marks["wind"] != 0 || result.Marks["water"] != 0 {
+		t.Fatalf("duration %d, remaining marks %v", result.DurationMS, result.Marks)
+	}
+	for _, b := range result.Buffs {
+		if b.Target == combat.Enemy && b.ID == "趁胜追击" && math.Abs(b.Amount-.4) < 1e-9 {
+			return
+		}
+	}
+	t.Fatalf("four shared stacks missing: %+v", result.Buffs)
+}
+
 func TestBuiltInKiboCatalogAndSelections(t *testing.T) {
 	h := New(catalog.New(), nil)
 	w := httptest.NewRecorder()

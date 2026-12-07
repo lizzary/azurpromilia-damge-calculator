@@ -22,14 +22,20 @@ func (c frame) damage(name, element string, ratio float64, overload bool) {
 		level := math.Pow(0.96, float64(max(0, c.target.Level-c.Level())))
 		strength := c.SourceStat("strength")
 		amount *= g / (g + defense) * level * (1 + strength/4000)
-		amount *= 1 + c.bonus(targetOfBuffs, element+"Damage") + c.bonus(Enemy, element+"Vulnerability")
+		amount *= 1 + c.bonus(targetOfBuffs, element+"Damage") + c.bonus(targetOfBuffs, "allElementDamage") +
+			c.bonus(Enemy, element+"Vulnerability") + c.bonus(Enemy, "allElementVulnerability")
 		bonus := c.bonus(targetOfBuffs, "damage") + c.bonus(Enemy, "vulnerability")
 		if overload {
 			kind = "overload"
 			bonus += c.bonus(targetOfBuffs, "overloadDamage")
+			amount *= 1 + c.bonus(targetOfBuffs, "finalOverloadDamage")
 			amount *= (1 + strength/100) * (1 + min(1, max(0, c.SourceStat("overloadCrit"))))
 		} else {
-			bonus += c.bonus(targetOfBuffs, string(c.action)+"Damage")
+			actionStat := string(c.action) + "Damage"
+			if c.action == Light {
+				actionStat = "normalDamage" // lightDamage is the 光 element.
+			}
+			bonus += c.bonus(targetOfBuffs, actionStat)
 			amount *= 1 + min(1, max(0, c.SourceStat("critRate")))*(c.SourceStat("critDamage")-1)
 		}
 		amount *= 1 + bonus

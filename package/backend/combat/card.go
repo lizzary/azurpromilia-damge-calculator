@@ -61,11 +61,12 @@ type Build struct {
 
 // Ratios and buffs use fractions (1.5 = 150%). All runtime durations use milliseconds.
 type Move struct {
-	Name         string
-	DamageAction Action // optional effective attack type for a derived attack
-	DurationMS   int    // Missing defaults to 500 ms for an effective light attack, otherwise 1000 ms. Exit and Enter are fixed at 0 and 1000 ms.
-	CooldownMS   int
-	Apply        func(Context)
+	Name          string
+	DamageAction  Action // optional effective attack type for a derived attack
+	PreserveCombo bool   // the move leaves the preceding light/heavy input sequence intact
+	DurationMS    int    // Missing defaults to 500 ms for an effective light attack, otherwise 1000 ms. Exit and Enter are fixed at 0 and 1000 ms.
+	CooldownMS    int
+	Apply         func(Context)
 }
 
 type Card interface {
@@ -96,9 +97,11 @@ type Context interface {
 	GainEnergy(amount float64)
 	GainEnergyFor(slot int, amount float64)
 	SetCount(name string) int
-	Ratio(key string) float64          // owner's selected skill level, defaults to 1
-	Stat(slot int, key string) float64 // attack, defense, hp, strength, critRate, critDamage
+	Ratio(key string) float64              // owner's selected skill level, defaults to 1
+	BaseStat(slot int, key string) float64 // character and gear's flat panel before percentage modifiers and buffs
+	Stat(slot int, key string) float64     // attack, defense, hp, strength, critRate, critDamage
 	Buff(target int, id, stat string, amount float64, durationMS int)
+	RemoveBuff(target int, id string)
 	HasBuff(target int, id string) bool
 	Marks(element string) int
 	AddMarks(element string, count int)

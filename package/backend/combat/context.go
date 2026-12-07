@@ -114,6 +114,13 @@ func (c frame) Buff(target int, id, stat string, amount float64, duration int) {
 		}
 	})
 }
+func (c frame) RemoveBuff(target int, id string) {
+	before := len(c.buffs)
+	c.buffs = slices.DeleteFunc(c.buffs, func(b *BuffState) bool { return b.Target == target && b.ID == id })
+	if len(c.buffs) < before {
+		c.emit(Event{Kind: "buffExpired", Slot: c.owner, Name: id, Target: &target})
+	}
+}
 func (c frame) HasBuff(target int, id string) bool {
 	for _, b := range c.buffs {
 		if b.Target == target && b.ID == id && b.activeAt(c.now) {
@@ -124,6 +131,9 @@ func (c frame) HasBuff(target int, id string) bool {
 }
 func (c frame) bonus(slot int, stat string) float64 {
 	var sum float64
+	if slot != Enemy {
+		sum = c.heldMarkBonus(stat)
+	}
 	for _, b := range c.buffs {
 		if (b.Target == slot || slot >= 0 && b.Target == Team) && b.Stat == stat && b.activeAt(c.now) {
 			sum += b.Amount
@@ -138,21 +148,17 @@ func (c frame) Stat(slot int, key string) float64 {
 		}
 		return c.bonus(Enemy, key)
 	}
+	return c.BaseStat(slot, key)*(1+c.BaseStat(slot, key+"Pct")+c.bonus(slot, key+"Pct")) + c.bonus(slot, key)
+}
+func (c frame) BaseStat(slot int, key string) float64 {
 	a := c.team[slot]
-	base := a.def.Levels[a.build.Level]
-	n := panel(base, key, true)
-	pct := panel(base, key+"Pct", false) + c.bonus(slot, key+"Pct")
-	if key == "overloadCrit" {
-		n += 0.002 * float64(c.Marks("wood"))
-	}
+	n := panel(a.def.Levels[a.build.Level], key, true)
 	for _, g := range a.equipment {
 		if g.category != Kibos {
-			gear := g.def.Levels[g.level]
-			n += panel(gear, key, false)
-			pct += panel(gear, key+"Pct", false)
+			n += panel(g.def.Levels[g.level], key, false)
 		}
 	}
-	return n*(1+pct) + c.bonus(slot, key)
+	return n
 }
 func panel(base Stats, key string, character bool) float64 {
 	var n float64
@@ -220,12 +226,6 @@ func (c frame) ConsumeMarks(element string, count int) int {
 	}
 	c.marks[element] = c.marks[element][n:]
 	c.emit(Event{Kind: "markConsumed", Slot: c.owner, Action: c.action, Element: element, Value: float64(n)})
-	switch element {
-	case "light":
-		c.Hit("光超限·真实伤害", "true", 0.30*float64(n))
-	case "wind":
-		a := c.team[c.owner]
-		a.energy = min(100, a.energy+0.3*float64(n))
-	}
+	c.applyConsumedMarks(element, n)
 	return n
 }

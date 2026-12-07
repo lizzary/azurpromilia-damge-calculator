@@ -227,7 +227,7 @@ func (s *simulation) input(in Input) error {
 		return fmt.Errorf("%s unavailable (remaining %d ms)", in.Action, status.RemainingMS)
 	}
 	s.started = true
-	if in.Action != Kibo {
+	if in.Action != Kibo && !m.PreserveCombo {
 		s.step = s.nextStep(in.Action)
 		s.last = in.Action
 	}
